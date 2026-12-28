@@ -29,12 +29,14 @@ npm run dev
 ## ربط قاعدة البيانات
 
 1. اعمل مشروع مجاني على supabase.com، واختار منطقة Frankfurt.
-2. من Settings ← API خد Project URL و anon public key، وحطهم في `.env.local`:
+2. من Settings ← API Keys خد Project URL و Publishable key (بيبدأ بـ sb_publishable_)، وحطهم في `.env.local`:
 
 ```
 NEXT_PUBLIC_SUPABASE_URL=https://xxxx.supabase.co
-NEXT_PUBLIC_SUPABASE_ANON_KEY=eyJ...
+NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 ```
+
+المفتاح القديم (anon JWT) لسه شغال لو المشروع فيه، والكود بيقراه لو مفيش publishable key. المفتاح القديم بيتشال من سوبابيز في أوائل ٢٠٢٧، فالجديد هو الافتراضي.
 
 3. من SQL Editor الصق محتوى `supabase/migrations/0001_init.sql` وشغّله. الملف بينشئ الجداول والصلاحيات وبيانات محافظة الشرقية والزقازيق والفئات.
 4. بعد ما تعمل حسابك، خلّي دورك `admin` مرة واحدة من SQL Editor:
