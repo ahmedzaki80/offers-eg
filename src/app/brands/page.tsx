@@ -2,6 +2,8 @@ import Link from 'next/link';
 import { categoryFacets, cityFacets, filterBusinesses, listApprovedBusinesses } from '@/lib/directory';
 import { usingPreviewData } from '@/lib/data';
 import { PreviewBanner } from '@/components/preview-banner';
+import { BusinessCard } from '@/components/business-card';
+import { IconArrow, IconPin, IconSearch } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
 
@@ -33,12 +35,12 @@ export default async function BrandsPage({
     brandsOnly: view === 'brands',
   })
     .filter((business) => (view === 'locals' ? !business.is_brand : true))
-    // Brands first, then the local shops, each alphabetically.
     .sort((a, b) => Number(b.is_brand) - Number(a.is_brand) || a.name_ar.localeCompare(b.name_ar, 'ar'));
 
   const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
   const current = Math.min(page, totalPages);
   const visible = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const isFiltered = Boolean(params.q || params.city || params.category);
 
   const hrefFor = (extra: Record<string, string | undefined>) => {
     const next = new URLSearchParams();
@@ -57,140 +59,166 @@ export default async function BrandsPage({
   };
 
   return (
-    <main>
+    <main className="min-h-dvh pb-16">
       {usingPreviewData ? <PreviewBanner /> : null}
-      <div className="mx-auto max-w-4xl space-y-5 p-4 pb-16 md:p-6">
-        <div className="space-y-2">
-          <Link href="/" className="text-sm text-muted">
-            → الرئيسية
+
+      <header className="hero-mesh border-b border-line">
+        <div className="mx-auto max-w-5xl px-4 pb-5 pt-5 md:px-6">
+          <Link href="/" className="tap inline-flex items-center gap-1 text-xs text-muted hover:text-ink">
+            <IconArrow className="h-4 w-4 rotate-180" />
+            الرئيسية
           </Link>
-          <h1 className="text-2xl font-semibold">متاجر وبراندات الشرقية</h1>
-          <p className="text-sm text-muted">
-            {businesses.length} متجر متاح دلوقتي · {cities.length} مدن
-            {params.city || params.category || params.q ? ` · المعروض بعد الفلترة ${filtered.length}` : ''}
+          <h1 className="pt-3 text-2xl font-bold md:text-3xl">متاجر وبراندات الشرقية</h1>
+          <p className="pt-1 text-sm text-muted">
+            <span className="num">{businesses.length}</span> متجر متاح · <span className="num">{cities.length}</span> مدن
+            {isFiltered ? (
+              <>
+                {' '}
+                · المعروض <span className="num">{filtered.length}</span>
+              </>
+            ) : null}
           </p>
+
+          <form action="/brands" className="pt-4">
+            {view !== 'all' ? <input type="hidden" name="view" value={view} /> : null}
+            {params.city ? <input type="hidden" name="city" value={params.city} /> : null}
+            {params.category ? <input type="hidden" name="category" value={params.category} /> : null}
+            <div className="flex items-center gap-2 rounded-2xl border border-line bg-white p-1.5 shadow-card focus-within:border-brand/40">
+              <IconSearch className="ms-2 h-5 w-5 shrink-0 text-muted" />
+              <input
+                type="search"
+                dir="rtl"
+                name="q"
+                defaultValue={params.q ?? ''}
+                placeholder="اسم متجر أو براند…"
+                className="h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted/70"
+              />
+              <button type="submit" className="tap h-10 shrink-0 rounded-xl bg-brand px-4 text-sm font-semibold text-white">
+                بحث
+              </button>
+            </div>
+          </form>
         </div>
+      </header>
 
-        <form action="/brands" className="space-y-2">
-          {view !== 'all' ? <input type="hidden" name="view" value={view} /> : null}
-          <div className="flex gap-2">
-            <input
-              type="search"
-              name="q"
-              defaultValue={params.q ?? ''}
-              placeholder="دوّر على متجر أو براند"
-              className="w-full rounded-full border border-line px-4 py-2 text-sm"
-            />
-            <button type="submit" className="min-h-11 rounded-full border border-line px-4 text-sm">
-              بحث
-            </button>
+      <div className="sticky top-0 z-20 border-b border-line bg-surface/90 backdrop-blur">
+        <div className="mx-auto max-w-5xl space-y-2 px-4 py-2.5 md:px-6">
+          <div className="grid grid-cols-3 gap-1.5 rounded-2xl bg-sand p-1">
+            {views.map((option) => {
+              const active = view === option.key;
+              return (
+                <Link
+                  key={option.key}
+                  href={hrefFor({ view: option.key === 'all' ? undefined : option.key, page: undefined })}
+                  className={`tap rounded-xl py-2 text-center text-[13px] font-semibold ${
+                    active ? 'bg-white text-ink shadow-card' : 'text-muted'
+                  }`}
+                >
+                  {option.label}
+                </Link>
+              );
+            })}
           </div>
-          <div className="grid grid-cols-2 gap-2">
-            <select
-              name="city"
-              defaultValue={params.city ?? ''}
-              className="min-h-11 w-full rounded-xl border border-line bg-white px-3 text-sm"
-            >
-              <option value="">كل المدن</option>
-              {cities.map((city) => (
-                <option key={city.name} value={city.name}>
-                  {city.name} ({city.count})
-                </option>
-              ))}
-            </select>
-            <select
-              name="category"
-              defaultValue={params.category ?? ''}
-              className="min-h-11 w-full rounded-xl border border-line bg-white px-3 text-sm"
-            >
-              <option value="">كل الفئات</option>
-              {categories.map((category) => (
-                <option key={category.slug} value={category.slug}>
-                  {category.name_ar} ({category.count})
-                </option>
-              ))}
-            </select>
-          </div>
-        </form>
 
-        <div className="flex gap-2">
-          {views.map((option) => {
-            const active = view === option.key;
-            return (
+          <div className="hide-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+            <Link
+              href={hrefFor({ city: undefined, page: undefined })}
+              className={`tap shrink-0 rounded-full px-3 py-1.5 text-xs ${
+                params.city ? 'border border-line bg-white text-muted' : 'bg-ink text-white'
+              }`}
+            >
+              كل المدن
+            </Link>
+            {cities.map((city) => (
               <Link
-                key={option.key}
-                href={hrefFor({ view: option.key === 'all' ? undefined : option.key, page: undefined })}
-                className={`min-h-10 flex-1 rounded-xl border px-2 text-center text-xs leading-10 ${
-                  active ? 'border-ink bg-ink text-white' : 'border-line text-muted'
+                key={city.name}
+                href={hrefFor({ city: city.name, page: undefined })}
+                className={`tap inline-flex shrink-0 items-center gap-1 rounded-full px-3 py-1.5 text-xs ${
+                  params.city === city.name
+                    ? 'bg-ink text-white'
+                    : 'border border-line bg-white text-muted hover:border-brand/40'
                 }`}
               >
-                {option.label}
+                <IconPin className="h-3.5 w-3.5" />
+                {city.name}
+                <span className="num opacity-70">{city.count}</span>
               </Link>
-            );
-          })}
-        </div>
+            ))}
+          </div>
 
+          <div className="hide-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 md:mx-0 md:flex-wrap md:px-0">
+            <Link
+              href={hrefFor({ category: undefined, page: undefined })}
+              className={`tap shrink-0 rounded-full px-3 py-1.5 text-xs ${
+                params.category ? 'border border-line bg-white text-muted' : 'bg-brand-soft text-brand-deep'
+              }`}
+            >
+              كل الفئات
+            </Link>
+            {categories.map((category) => (
+              <Link
+                key={category.slug}
+                href={hrefFor({ category: category.slug, page: undefined })}
+                className={`tap inline-flex shrink-0 items-center gap-1.5 rounded-full px-3 py-1.5 text-xs ${
+                  params.category === category.slug
+                    ? 'bg-brand text-white'
+                    : 'border border-line bg-white text-muted hover:border-brand/40'
+                }`}
+              >
+                <span>{category.name_ar}</span>
+                <span className="num opacity-60">{category.count}</span>
+              </Link>
+            ))}
+          </div>
+        </div>
+      </div>
+
+      <div className="mx-auto max-w-5xl px-4 py-4 md:px-6">
         {error ? (
-          <p className="rounded-2xl border border-line p-4 text-sm text-muted">تعذّر تحميل المتاجر: {error}</p>
+          <p className="rounded-2xl border border-line bg-white p-4 text-sm text-muted">تعذّر تحميل المتاجر: {error}</p>
         ) : null}
 
         {!error && filtered.length === 0 ? (
-          <p className="rounded-2xl border border-line p-6 text-sm text-muted">
-            مفيش متاجر مطابقة للفلتر ده. جرّب مدينة أو فئة تانية.
-          </p>
+          <div className="rounded-3xl border border-line bg-white p-6 text-center shadow-card">
+            <p className="text-sm font-semibold">مفيش نتايج للفلتر ده</p>
+            <p className="pt-1 text-sm text-muted">جرّب مدينة أو فئة تانية، أو امسح البحث.</p>
+            <Link
+              href="/brands"
+              className="tap mt-4 inline-flex h-11 items-center rounded-xl bg-brand px-5 text-sm font-semibold text-white"
+            >
+              كل المتاجر
+            </Link>
+          </div>
         ) : null}
 
-        <ul className="space-y-3">
-          {visible.map((business) => (
+        <ul className="grid gap-2.5 md:grid-cols-2">
+          {visible.map((business, index) => (
             <li key={business.id}>
-              <Link
-                href={`/business/${business.id}`}
-                className="block rounded-2xl border border-line bg-white p-4 hover:border-ink/30"
-              >
-                <div className="flex items-start justify-between gap-3">
-                  <div>
-                    <div className="flex flex-wrap items-center gap-2">
-                      <span className="text-base font-semibold">{business.name_ar}</span>
-                      {business.is_brand ? (
-                        <span className="rounded-full bg-teal/15 px-2 py-0.5 text-xs font-semibold">براند</span>
-                      ) : null}
-                    </div>
-                    <div className="pt-1 text-xs text-muted">
-                      {business.categories.map((c) => c.name_ar).join(' · ') || 'بدون فئة'}
-                    </div>
-                  </div>
-                  <div className="shrink-0 text-xs text-muted">
-                    {business.cities.slice(0, 2).join(' · ') || 'الشرقية'}
-                  </div>
-                </div>
-                <div className="flex flex-wrap items-center gap-1 pt-2 text-xs text-muted">
-                  <span>{business.branches.length} فرع</span>
-                  {business.branches[0]?.phone ? (
-                    <>
-                      <span>·</span>
-                      <span dir="ltr">{business.branches[0].phone}</span>
-                    </>
-                  ) : null}
-                </div>
-              </Link>
+              <BusinessCard business={business} index={index} city={params.city} />
             </li>
           ))}
         </ul>
 
         {totalPages > 1 ? (
-          <nav className="flex items-center justify-between gap-2 pt-2 text-sm">
+          <nav className="flex items-center justify-between gap-2 pt-5 text-sm">
             {current > 1 ? (
-              <Link href={hrefFor({ page: String(current - 1) })} className="min-h-11 rounded-xl border border-line px-4 leading-[2.75rem]">
+              <Link
+                href={hrefFor({ page: String(current - 1) })}
+                className="tap inline-flex h-11 items-center rounded-xl border border-line bg-white px-4"
+              >
                 السابق
               </Link>
             ) : (
               <span />
             )}
             <span className="text-xs text-muted">
-              صفحة {current} من {totalPages}
+              صفحة <span className="num">{current}</span> من <span className="num">{totalPages}</span>
             </span>
             {current < totalPages ? (
-              <Link href={hrefFor({ page: String(current + 1) })} className="min-h-11 rounded-xl border border-line px-4 leading-[2.75rem]">
+              <Link
+                href={hrefFor({ page: String(current + 1) })}
+                className="tap inline-flex h-11 items-center rounded-xl border border-line bg-white px-4"
+              >
                 التالي
               </Link>
             ) : (
