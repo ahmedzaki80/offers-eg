@@ -38,16 +38,32 @@ NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=sb_publishable_...
 
 المفتاح القديم (anon JWT) لسه شغال لو المشروع فيه، والكود بيقراه لو مفيش publishable key. المفتاح القديم بيتشال من سوبابيز في أوائل ٢٠٢٧، فالجديد هو الافتراضي.
 
-3. من SQL Editor الصق محتوى `supabase/migrations/0001_init.sql` وشغّله. الملف بينشئ الجداول والصلاحيات وبيانات محافظة الشرقية والزقازيق والفئات.
+3. طبّق `supabase/migrations/0001_init.sql` (إما من SQL Editor، أو عبر Management API لو حابب تخلصها بأمر واحد). الملف بينشئ الجداول والصلاحيات وبيانات محافظة الشرقية والزقازيق والفئات.
 4. بعد ما تعمل حسابك، خلّي دورك `admin` مرة واحدة من SQL Editor:
 
 ```sql
 update profiles set role = 'admin' where id = (select id from auth.users where email = 'you@example.com');
 ```
 
-## النشر
+## النشر على Cloudflare
 
-الكود على GitHub، والموقع بينشر منه على Cloudflare Pages (الخطة المجانية بتسمح بالاستخدام التجاري). من لوحة Cloudflare: Workers & Pages ← Create ← Pages ← Connect to Git، واختار الريبو ده. كل push بينشر نسخة جديدة، والموقع بيبقى على `<project>.pages.dev` من غير أي فلوس.
+الكود على GitHub، والنشر على Cloudflare Workers بخطة مجانية بتسمح بالاستخدام التجاري (١٠٠ ألف طلب في اليوم).
+
+Cloudflare بقت بتدعم Next.js عن طريق OpenNext، مش عن طريق Pages. المشروع مجهّز لده: `open-next.config.ts` و`wrangler.jsonc` موجودين، والأوامر:
+
+```
+npm run cf:build     # يبني Next ثم يحوّله لحزمة Worker
+npm run cf:preview   # تشغيل محلي على نفس بيئة Workers
+npm run cf:deploy    # النشر، والموقع بيطلع على offers-eg.<account>.workers.dev
+```
+
+الخطوات من لوحة Cloudflare: Workers & Pages ← Create ← Workers ← Connect to Git، اختار الريبو، وحط:
+
+- Build command: `npm run cf:build`
+- Deploy command: `npm run cf:deploy`
+- المتغيرات: `NEXT_PUBLIC_SUPABASE_URL` و`NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY`
+
+إصدار Node المطلوب 20 أو أحدث، و`compatibility_date` مضبوط على 2025-03-01 مع `nodejs_compat`.
 
 ## ملاحظات
 

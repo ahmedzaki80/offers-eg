@@ -18,7 +18,7 @@ export async function signIn(_prev: AuthState, form: FormData): Promise<AuthStat
   const password = field(form, 'password');
   if (!email || !password) return { error: 'اكتب الإيميل وكلمة السر.' };
 
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const { error } = await supabase.auth.signInWithPassword({ email, password });
   if (error) return { error: error.message };
 
@@ -34,7 +34,7 @@ export async function signUp(_prev: AuthState, form: FormData): Promise<AuthStat
   if (!email || !password) return { error: 'اكتب الإيميل وكلمة السر.' };
   if (password.length < 8) return { error: 'كلمة السر لازم 8 حروف على الأقل.' };
 
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const { error } = await supabase.auth.signUp({
     email,
     password,

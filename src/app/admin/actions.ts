@@ -26,7 +26,7 @@ export async function createCollectedOffer(_prev: FormState, form: FormData): Pr
     return { error: 'مفيش قاعدة بيانات متصلة. الإدخال محتاج مشروع Supabase ومفاتيحه في .env.local.' };
   }
 
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -90,7 +90,7 @@ export async function importCollectedOffers(_prev: FormState, form: FormData): P
   const raw = str(form, 'rows');
   if (!raw) return { error: 'الصق الصفوف الأول.' };
 
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const {
     data: { user },
   } = await supabase.auth.getUser();

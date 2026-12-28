@@ -33,7 +33,7 @@ create table user_preferences (
 
 create table user_interests (
     user_id uuid references profiles (id) on delete cascade,
-    category_id int references categories (id) on delete cascade,
+    category_id int not null,
     primary key (user_id, category_id)
 );
 
@@ -79,6 +79,9 @@ create table categories (
     is_active boolean not null default true
 );
 create index categories_parent_idx on categories (parent_id);
+
+alter table user_interests
+    add constraint user_interests_category_fk foreign key (category_id) references categories (id) on delete cascade;
 
 create table brands (
     id uuid primary key default gen_random_uuid(),
@@ -435,3 +438,53 @@ alter table offers add column search_vector tsvector generated always as (
 ) stored;
 create index offers_search_idx on offers using gin (search_vector);
 create index offers_title_trgm_idx on offers using gin (title_ar gin_trgm_ops);
+
+-- ---------- new-user hook ----------
+create or replace function public.handle_new_user()
+returns trigger
+language plpgsql
+security definer
+set search_path = public
+as $$
+begin
+    insert into public.profiles (id, full_name, phone)
+    values (
+        new.id,
+        nullif(new.raw_user_meta_data ->> 'full_name', ''),
+        new.phone
+    )
+    on conflict (id) do nothing;
+    return new;
+end;
+$$;
+
+drop trigger if exists on_auth_user_created on auth.users;
+create trigger on_auth_user_created
+    after insert on auth.users
+    for each row execute function public.handle_new_user();
+
+-- ---------- keep updated_at honest ----------
+create or replace function public.touch_updated_at()
+returns trigger
+language plpgsql
+as $$
+begin
+    new.updated_at = now();
+    return new;
+end;
+$$;
+
+-- ---------- privileges ----------
+-- Supabase tables created outside the dashboard do not inherit grants, and RLS
+-- alone is not enough: without these the anon key gets "permission denied" on
+-- every table even though the policies allow it.
+grant usage on schema public to anon, authenticated;
+
+grant select on all tables in schema public to anon;
+grant insert on offer_views, takedown_requests, reports to anon;
+
+grant select, insert, update, delete on all tables in schema public to authenticated;
+grant usage, select on all sequences in schema public to anon, authenticated;
+
+alter default privileges in schema public grant select on tables to anon;
+alter default privileges in schema public grant select, insert, update, delete on tables to authenticated;

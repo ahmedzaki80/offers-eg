@@ -9,7 +9,7 @@ export async function publishOffer(form: FormData) {
   const id = String(form.get('id') ?? '');
   if (!id) return;
 
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const {
     data: { user },
   } = await supabase.auth.getUser();
@@ -42,7 +42,7 @@ export async function removeOffer(form: FormData) {
   const id = String(form.get('id') ?? '');
   if (!id) return;
 
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const {
     data: { user },
   } = await supabase.auth.getUser();

@@ -7,8 +7,9 @@ import { PreviewBanner } from '@/components/preview-banner';
 
 export const dynamic = 'force-dynamic';
 
-export default async function OfferPage({ params }: { params: { id: string } }) {
-  const offer = await getOffer(params.id);
+export default async function OfferPage({ params }: { params: Promise<{ id: string }> }) {
+  const { id } = await params;
+  const offer = await getOffer(id);
   if (!offer) notFound();
 
   return (

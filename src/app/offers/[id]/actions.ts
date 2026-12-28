@@ -9,7 +9,7 @@ export async function toggleFavorite(form: FormData) {
   const offerId = String(form.get('offer_id') ?? '');
   if (!offerId) return;
 
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const {
     data: { user },
   } = await supabase.auth.getUser();

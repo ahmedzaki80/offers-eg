@@ -10,7 +10,7 @@ export default async function FavoritesPage() {
   let signedIn = false;
 
   if (!usingPreviewData) {
-    const supabase = supabaseServer();
+    const supabase = await supabaseServer();
     const {
       data: { user },
     } = await supabase.auth.getUser();

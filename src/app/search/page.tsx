@@ -15,22 +15,24 @@ const sorts = [
 export default async function SearchPage({
   searchParams,
 }: {
-  searchParams: { category?: string; sort?: string; q?: string };
+  searchParams: Promise<{ category?: string; sort?: string; q?: string }>;
 }) {
-  const sort = (searchParams.sort as 'newest' | 'ending' | 'discount') ?? 'newest';
+  const resolved = await searchParams;
+  const searchParamsValue = resolved;
+  const sort = (searchParamsValue.sort as 'newest' | 'ending' | 'discount') ?? 'newest';
   const { offers, total, error } = await searchOffers({
-    category: searchParams.category,
+    category: searchParamsValue.category,
     sort,
-    q: searchParams.q,
+    q: searchParamsValue.q,
   });
 
   const buildHref = (next: { sort?: string; category?: string }) => {
     const params = new URLSearchParams();
-    const category = next.category ?? searchParams.category;
+    const category = next.category ?? searchParamsValue.category;
     const nextSort = next.sort ?? sort;
     if (category) params.set('category', category);
     if (nextSort && nextSort !== 'newest') params.set('sort', nextSort);
-    if (searchParams.q) params.set('q', searchParams.q);
+    if (searchParamsValue.q) params.set('q', searchParamsValue.q);
     const query = params.toString();
     return query ? `/search?${query}` : '/search';
   };
@@ -48,13 +50,13 @@ export default async function SearchPage({
         </div>
 
         <form action="/search" className="flex gap-2">
-          {searchParams.category ? (
-            <input type="hidden" name="category" value={searchParams.category} />
+          {searchParamsValue.category ? (
+            <input type="hidden" name="category" value={searchParamsValue.category} />
           ) : null}
           <input
             type="search"
             name="q"
-            defaultValue={searchParams.q ?? ''}
+            defaultValue={searchParamsValue.q ?? ''}
             placeholder="دوّر على عرض أو متجر"
             className="w-full rounded-full border border-line px-4 py-2 text-sm"
           />

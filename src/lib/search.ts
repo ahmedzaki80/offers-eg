@@ -39,7 +39,7 @@ export async function searchOffers(params: SearchParams): Promise<{
     return { offers: sorted as unknown as OfferCard[], total: sorted.length };
   }
 
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   let query = supabase
     .from('offers')
     .select(

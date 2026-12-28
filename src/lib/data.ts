@@ -34,7 +34,7 @@ export async function getHome(): Promise<{
     };
   }
 
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const base = supabase
     .from('offers')
     .select(
@@ -70,7 +70,7 @@ export async function getOffer(id: string): Promise<FixtureOffer | null> {
     return fixtureOffers.find((offer) => offer.id === id) ?? null;
   }
 
-  const supabase = supabaseServer();
+  const supabase = await supabaseServer();
   const { data, error } = await supabase
     .from('offers')
     .select(

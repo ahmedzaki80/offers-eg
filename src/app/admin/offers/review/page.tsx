@@ -22,7 +22,7 @@ export default async function ReviewPage() {
   let error: string | null = null;
 
   if (!usingPreviewData) {
-    const supabase = supabaseServer();
+    const supabase = await supabaseServer();
     const { data, error: queryError } = await supabase
       .from('offers')
       .select('id,title_ar,status,ends_at,offer_price,original_price,source_url,businesses(name_ar)')

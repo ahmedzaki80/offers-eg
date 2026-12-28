@@ -10,7 +10,7 @@ export default async function NewOfferPage() {
   let categories: { id: number; name_ar: string }[] = fixtureCategories;
 
   if (!usingPreviewData) {
-    const supabase = supabaseServer();
+    const supabase = await supabaseServer();
     const { data } = await supabase
       .from('categories')
       .select('id,name_ar')
