@@ -62,3 +62,39 @@ export async function setBusinessCategory(businessId: string, categoryId: number
   revalidatePath('/admin/businesses');
   return { ok: 'category' } as ReviewState;
 }
+
+export async function setBusinessBrand(id: string, isBrand: boolean) {
+  const supabase = await staffClient();
+  if (!supabase) return { error: 'مش مسموح.' } as ReviewState;
+
+  const { error } = await supabase.from('businesses').update({ is_brand: isBrand }).eq('id', id);
+  if (error) return { error: error.message } as ReviewState;
+
+  revalidatePath('/admin/businesses');
+  return { ok: String(isBrand) } as ReviewState;
+}
+
+export async function markBrandMany(ids: string[]) {
+  const supabase = await staffClient();
+  if (!supabase) return { error: 'مش مسموح.' } as ReviewState;
+  if (!ids.length) return { error: 'مفيش حاجة مختارة.' } as ReviewState;
+
+  const { error } = await supabase.from('businesses').update({ is_brand: true }).in('id', ids);
+  if (error) return { error: error.message } as ReviewState;
+
+  revalidatePath('/admin/businesses');
+  return { ok: String(ids.length) } as ReviewState;
+}
+
+// Archiving is a status change, never a delete: the row and its source stay.
+export async function archiveMany(ids: string[]) {
+  const supabase = await staffClient();
+  if (!supabase) return { error: 'مش مسموح.' } as ReviewState;
+  if (!ids.length) return { error: 'مفيش حاجة مختارة.' } as ReviewState;
+
+  const { error } = await supabase.from('businesses').update({ status: 'suspended' }).in('id', ids);
+  if (error) return { error: error.message } as ReviewState;
+
+  revalidatePath('/admin/businesses');
+  return { ok: String(ids.length) } as ReviewState;
+}

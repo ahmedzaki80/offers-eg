@@ -3,7 +3,7 @@ import { requireStaff } from '@/lib/auth';
 import { supabaseServer } from '@/lib/supabase/server';
 import { usingPreviewData } from '@/lib/data';
 import { Filters } from './filters';
-import { RowActions, BulkApprove } from './row-actions';
+import { RowActions, BulkBar, BrandToggle } from './row-actions';
 import { CategoryPicker } from './category-picker';
 
 export const dynamic = 'force-dynamic';
@@ -11,6 +11,7 @@ export const dynamic = 'force-dynamic';
 type Row = {
   id: string;
   name_ar: string;
+  is_brand: boolean;
   created_at: string;
   branches: { address_line: string | null; areas: { name_ar: string; cities: { name_ar: string } | null } | null }[];
   business_categories: { categories: { id: number; name_ar: string; slug: string } | null }[];
@@ -20,7 +21,7 @@ type Row = {
 export default async function AdminBusinessesPage({
   searchParams,
 }: {
-  searchParams: Promise<{ city?: string; category?: string; page?: string }>;
+  searchParams: Promise<{ city?: string; category?: string; page?: string; view?: string }>;
 }) {
   await requireStaff();
   const params = await searchParams;
@@ -37,7 +38,7 @@ export default async function AdminBusinessesPage({
     const { data } = await supabase
       .from('businesses')
       .select(
-        'id,name_ar,created_at,branches(address_line,areas(name_ar,cities(name_ar))),business_categories(categories(id,name_ar,slug)),sources(url,label)',
+        'id,name_ar,is_brand,created_at,branches(address_line,areas(name_ar,cities(name_ar))),business_categories(categories(id,name_ar,slug)),sources(url,label)',
       )
       .eq('status', 'pending')
       .order('created_at', { ascending: false })
@@ -62,6 +63,10 @@ export default async function AdminBusinessesPage({
       slug: string;
     }[];
 
+  const view = params.view === 'all' ? 'all' : params.view === 'locals' ? 'locals' : 'brands';
+  const brandTotal = rows.filter((r) => r.is_brand).length;
+  const localTotal = rows.length - brandTotal;
+
   const cityCounts = new Map<string, number>();
   const categoryCounts = new Map<string, number>();
   for (const row of rows) {
@@ -70,6 +75,8 @@ export default async function AdminBusinessesPage({
   }
 
   const filtered = rows.filter((row) => {
+    if (view === 'brands' && !row.is_brand) return false;
+    if (view === 'locals' && row.is_brand) return false;
     if (params.city && cityOf(row) !== params.city) return false;
     if (params.category && !categoriesOf(row).some((c) => c.slug === params.category)) return false;
     return true;
@@ -97,10 +104,35 @@ export default async function AdminBusinessesPage({
       <header className="space-y-1">
         <h1 className="text-2xl font-semibold">مراجعة الأنشطة</h1>
         <p className="text-sm text-muted">
-          {rows.length} نشاط مستني المراجعة
+          {rows.length} نشاط مستني المراجعة · {brandTotal} براند · {localTotal} محل
           {params.city || params.category ? ` · المعروض بعد الفلترة ${filtered.length}` : ''}
         </p>
       </header>
+
+      <div className="flex gap-2">
+        {[
+          { key: 'brands', label: `البراندات (${brandTotal})` },
+          { key: 'locals', label: `المحلات (${localTotal})` },
+          { key: 'all', label: `الكل (${rows.length})` },
+        ].map((tab) => {
+          const next = new URLSearchParams();
+          if (params.city) next.set('city', params.city);
+          if (params.category) next.set('category', params.category);
+          if (tab.key !== 'brands') next.set('view', tab.key);
+          const active = view === tab.key;
+          return (
+            <Link
+              key={tab.key}
+              href={`/admin/businesses?${next.toString()}`}
+              className={`min-h-10 flex-1 rounded-xl border px-2 text-center text-xs leading-10 ${
+                active ? 'border-ink bg-ink text-white' : 'border-line text-muted'
+              }`}
+            >
+              {tab.label}
+            </Link>
+          );
+        })}
+      </div>
 
       <Filters
         cities={[...cityCounts.entries()].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ value: name, label: `${name} (${n})` }))}
@@ -110,7 +142,7 @@ export default async function AdminBusinessesPage({
         }))}
       />
 
-      <BulkApprove ids={ids} />
+      <BulkBar ids={ids} />
 
       <ul className="space-y-3">
         {visible.map((row) => (
@@ -120,6 +152,9 @@ export default async function AdminBusinessesPage({
                 <div className="text-base font-semibold">{row.name_ar}</div>
                 <div className="pt-1 text-xs text-muted">
                   {categoriesOf(row).map((c) => c.name_ar).join(' · ') || 'بدون فئة'}
+                </div>
+                <div className="pt-2">
+                  <BrandToggle id={row.id} isBrand={row.is_brand} />
                 </div>
               </div>
               <div className="shrink-0 text-xs text-muted">{cityOf(row)} · {areaOf(row)}</div>
