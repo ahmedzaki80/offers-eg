@@ -1,6 +1,7 @@
 import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOffer, usingPreviewData } from '@/lib/data';
+import { formatDate, formatPercent, formatPrice } from '@/lib/format';
 import { PreviewBanner } from '@/components/preview-banner';
 
 export const dynamic = 'force-dynamic';
@@ -36,14 +37,14 @@ export default async function OfferPage({ params }: { params: { id: string } }) 
           <div className="flex flex-wrap items-center gap-3 pt-1">
             {offer.discount_percent ? (
               <span className="rounded-full bg-teal/15 px-2 py-0.5 text-sm font-semibold">
-                خصم <span dir="ltr">{Math.round(Number(offer.discount_percent))}%</span>
+                خصم {formatPercent(offer.discount_percent)}
               </span>
             ) : null}
             {offer.offer_price ? (
-              <span dir="ltr" className="whitespace-nowrap text-lg font-semibold">{Number(offer.offer_price)} EGP</span>
+              <span className="whitespace-nowrap text-lg font-semibold">{formatPrice(offer.offer_price)}</span>
             ) : null}
             {offer.original_price ? (
-              <span dir="ltr" className="text-sm text-muted line-through">{Number(offer.original_price)} EGP</span>
+              <span className="whitespace-nowrap text-sm text-muted line-through">{formatPrice(offer.original_price)}</span>
             ) : null}
           </div>
         </div>
@@ -55,11 +56,11 @@ export default async function OfferPage({ params }: { params: { id: string } }) 
         <dl className="grid grid-cols-2 gap-3 rounded-2xl border border-line p-4 text-sm">
           <div>
             <dt className="text-xs text-muted">يبدأ</dt>
-            <dd>{offer.starts_at}</dd>
+            <dd>{formatDate(offer.starts_at)}</dd>
           </div>
           <div>
             <dt className="text-xs text-muted">ينتهي</dt>
-            <dd>{offer.ends_at}</dd>
+            <dd>{formatDate(offer.ends_at)}</dd>
           </div>
           {offer.categories?.name_ar ? (
             <div>

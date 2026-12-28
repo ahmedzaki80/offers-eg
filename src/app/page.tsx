@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getHome, usingPreviewData, type OfferCard } from '@/lib/data';
+import { formatPercent, formatPrice } from '@/lib/format';
 import { PreviewBanner } from '@/components/preview-banner';
 
 export const dynamic = 'force-dynamic';
@@ -24,14 +25,14 @@ function Card({ offer }: { offer: OfferCard }) {
         <div className="flex items-center gap-2 pt-1">
           {offer.discount_percent ? (
             <span className="rounded-full bg-teal/15 px-2 py-0.5 text-xs font-semibold">
-              <span dir="ltr">{Math.round(Number(offer.discount_percent))}%</span>
+              {formatPercent(offer.discount_percent)}
             </span>
           ) : null}
           {offer.offer_price ? (
-            <span dir="ltr" className="whitespace-nowrap text-sm font-semibold">{Number(offer.offer_price)} EGP</span>
+            <span className="whitespace-nowrap text-sm font-semibold">{formatPrice(offer.offer_price)}</span>
           ) : null}
           {offer.original_price ? (
-            <span dir="ltr" className="text-xs text-muted line-through">{Number(offer.original_price)}</span>
+            <span className="whitespace-nowrap text-xs text-muted line-through">{formatPrice(offer.original_price)}</span>
           ) : null}
         </div>
       </div>

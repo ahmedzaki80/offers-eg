@@ -1,0 +1,27 @@
+import Link from 'next/link';
+
+export const dynamic = 'force-dynamic';
+
+export default function AdminOffersPage() {
+  return (
+    <main className="mx-auto max-w-3xl space-y-5 p-4 pb-16 md:p-6">
+      <Link href="/" className="text-sm text-muted">
+        → الرئيسية
+      </Link>
+      <h1 className="text-2xl font-semibold">العروض المجمّعة</h1>
+      <p className="text-sm leading-7 text-muted">
+        من هنا بيدخل كل عرض في المرحلة الأولى. عرض واحد في المرة، أو دفعة كاملة من كتالوج.
+      </p>
+      <div className="grid gap-3 sm:grid-cols-2">
+        <Link href="/admin/offers/new" className="rounded-2xl border border-line p-4">
+          <div className="text-sm font-semibold">عرض جديد</div>
+          <div className="pt-1 text-xs text-muted">إدخال عرض واحد بلينك المصدر</div>
+        </Link>
+        <Link href="/admin/offers/import" className="rounded-2xl border border-line p-4">
+          <div className="text-sm font-semibold">استيراد دفعة</div>
+          <div className="pt-1 text-xs text-muted">لصق صفوف من كتالوج أو فلاير</div>
+        </Link>
+      </div>
+    </main>
+  );
+}
