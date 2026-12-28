@@ -1,0 +1,164 @@
+import Link from 'next/link';
+import { requireStaff } from '@/lib/auth';
+import { supabaseServer } from '@/lib/supabase/server';
+import { usingPreviewData } from '@/lib/data';
+import { Filters } from './filters';
+import { RowActions, BulkApprove } from './row-actions';
+
+export const dynamic = 'force-dynamic';
+
+type Row = {
+  id: string;
+  name_ar: string;
+  created_at: string;
+  branches: { address_line: string | null; areas: { name_ar: string; cities: { name_ar: string } | null } | null }[];
+  business_categories: { categories: { name_ar: string; slug: string } | null }[];
+  sources: { url: string | null; label: string | null }[];
+};
+
+export default async function AdminBusinessesPage({
+  searchParams,
+}: {
+  searchParams: Promise<{ city?: string; category?: string; page?: string }>;
+}) {
+  await requireStaff();
+  const params = await searchParams;
+
+  const PAGE_SIZE = 25;
+  const page = Math.max(1, Number(params.page ?? '1') || 1);
+
+  let rows: Row[] = [];
+  if (!usingPreviewData) {
+    const supabase = await supabaseServer();
+    // The whole pending set is small (hundreds), so the filters and the counts
+    // are computed from it rather than with nested joins in the query.
+    const { data } = await supabase
+      .from('businesses')
+      .select(
+        'id,name_ar,created_at,branches(address_line,areas(name_ar,cities(name_ar))),business_categories(categories(name_ar,slug)),sources(url,label)',
+      )
+      .eq('status', 'pending')
+      .order('created_at', { ascending: false })
+      .limit(1000);
+    rows = (data ?? []) as unknown as Row[];
+  }
+
+  const cityOf = (row: Row) => row.branches?.[0]?.areas?.cities?.name_ar ?? '—';
+  const areaOf = (row: Row) => row.branches?.[0]?.areas?.name_ar ?? '—';
+  const addressOf = (row: Row) => row.branches?.[0]?.address_line ?? '—';
+  const categoriesOf = (row: Row) =>
+    (row.business_categories ?? []).map((bc) => bc.categories).filter(Boolean) as { name_ar: string; slug: string }[];
+
+  const cityCounts = new Map<string, number>();
+  const categoryCounts = new Map<string, number>();
+  for (const row of rows) {
+    cityCounts.set(cityOf(row), (cityCounts.get(cityOf(row)) ?? 0) + 1);
+    for (const c of categoriesOf(row)) categoryCounts.set(c.name_ar, (categoryCounts.get(c.name_ar) ?? 0) + 1);
+  }
+
+  const filtered = rows.filter((row) => {
+    if (params.city && cityOf(row) !== params.city) return false;
+    if (params.category && !categoriesOf(row).some((c) => c.slug === params.category)) return false;
+    return true;
+  });
+
+  const totalPages = Math.max(1, Math.ceil(filtered.length / PAGE_SIZE));
+  const current = Math.min(page, totalPages);
+  const visible = filtered.slice((current - 1) * PAGE_SIZE, current * PAGE_SIZE);
+  const ids = visible.map((r) => r.id);
+
+  const query = (extra: Record<string, string>) => {
+    const next = new URLSearchParams();
+    if (params.city) next.set('city', params.city);
+    if (params.category) next.set('category', params.category);
+    for (const [k, v] of Object.entries(extra)) next.set(k, v);
+    return `/admin/businesses?${next.toString()}`;
+  };
+
+  return (
+    <main className="mx-auto max-w-3xl space-y-4 p-4 pb-24 md:p-6">
+      <Link href="/admin/offers" className="text-sm text-muted">
+        → العروض المجمّعة
+      </Link>
+
+      <header className="space-y-1">
+        <h1 className="text-2xl font-semibold">مراجعة الأنشطة</h1>
+        <p className="text-sm text-muted">
+          {rows.length} نشاط مستني المراجعة
+          {params.city || params.category ? ` · المعروض بعد الفلترة ${filtered.length}` : ''}
+        </p>
+      </header>
+
+      <Filters
+        cities={[...cityCounts.entries()].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({ value: name, label: `${name} (${n})` }))}
+        categories={[...categoryCounts.entries()].sort((a, b) => b[1] - a[1]).map(([name, n]) => ({
+          value: rows.flatMap(categoriesOf).find((c) => c.name_ar === name)?.slug ?? name,
+          label: `${name} (${n})`,
+        }))}
+      />
+
+      <BulkApprove ids={ids} />
+
+      <ul className="space-y-3">
+        {visible.map((row) => (
+          <li key={row.id} className="rounded-2xl border border-line bg-white p-4">
+            <div className="flex items-start justify-between gap-3">
+              <div>
+                <div className="text-base font-semibold">{row.name_ar}</div>
+                <div className="pt-1 text-xs text-muted">
+                  {categoriesOf(row).map((c) => c.name_ar).join(' · ') || 'بدون فئة'}
+                </div>
+              </div>
+              <div className="shrink-0 text-xs text-muted">{cityOf(row)} · {areaOf(row)}</div>
+            </div>
+
+            <p className="pt-2 text-sm leading-6 text-muted">{addressOf(row)}</p>
+
+            {row.sources?.[0]?.url ? (
+              <a
+                href={row.sources[0].url}
+                target="_blank"
+                rel="noreferrer"
+                className="inline-block pt-1 text-xs text-teal underline"
+              >
+                {row.sources[0].label ?? 'المصدر'}
+              </a>
+            ) : (
+              <span className="inline-block pt-1 text-xs text-muted">مفيش لينك مصدر</span>
+            )}
+
+            <RowActions id={row.id} />
+          </li>
+        ))}
+      </ul>
+
+      {filtered.length === 0 ? (
+        <p className="rounded-2xl border border-line bg-sand px-4 py-3 text-sm text-muted">
+          مفيش أنشطة مستنية بالفلتر ده.
+        </p>
+      ) : null}
+
+      {totalPages > 1 ? (
+        <nav className="flex items-center justify-between pt-2 text-sm">
+          {current > 1 ? (
+            <Link href={query({ page: String(current - 1) })} className="rounded-xl border border-line px-4 py-2">
+              السابق
+            </Link>
+          ) : (
+            <span />
+          )}
+          <span className="text-xs text-muted">
+            {current} من {totalPages}
+          </span>
+          {current < totalPages ? (
+            <Link href={query({ page: String(current + 1) })} className="rounded-xl border border-line px-4 py-2">
+              التالي
+            </Link>
+          ) : (
+            <span />
+          )}
+        </nav>
+      ) : null}
+    </main>
+  );
+}

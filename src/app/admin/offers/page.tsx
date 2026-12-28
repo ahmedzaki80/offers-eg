@@ -14,6 +14,13 @@ export default async function AdminOffersPage() {
       <p className="text-sm leading-7 text-muted">
         من هنا بيدخل كل عرض في المرحلة الأولى. عرض واحد في المرة، أو دفعة كاملة من كتالوج.
       </p>
+      <Link
+        href="/admin/businesses"
+        className="block rounded-2xl border border-line bg-white p-4"
+      >
+        <div className="text-sm font-semibold">مراجعة الأنشطة</div>
+        <div className="pt-1 text-xs text-muted">اعتماد أو رفض المحلات اللي جاية من الدليل</div>
+      </Link>
       <div className="grid gap-3 sm:grid-cols-2">
         <Link href="/admin/offers/new" className="rounded-2xl border border-line p-4">
           <div className="text-sm font-semibold">عرض جديد</div>
