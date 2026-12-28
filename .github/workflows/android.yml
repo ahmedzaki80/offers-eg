@@ -1,0 +1,58 @@
+name: Android APK
+
+on:
+  push:
+    paths:
+      - 'android/**'
+      - '.github/workflows/android.yml'
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.9'
+
+      - name: Build the release APK
+        working-directory: android
+        run: gradle assembleRelease --no-daemon --stacktrace
+
+      - name: Show what was built
+        working-directory: android
+        run: |
+          ls -l app/build/outputs/apk/release/
+          sha256sum app/build/outputs/apk/release/app-release.apk
+
+      - name: Keep the APK on the run
+        uses: actions/upload-artifact@v4
+        with:
+          name: offers-eg-apk
+          path: android/app/build/outputs/apk/release/app-release.apk
+          if-no-files-found: error
+
+      - name: Publish it as a release so it can be downloaded without a login
+        if: github.ref == 'refs/heads/main'
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: apk-${{ github.run_number }}
+          name: نسخة أندرويد ${{ github.run_number }}
+          body: |
+            تطبيق عروض الشرقية، نسخة ويب فيوب داخل تطبيق أندرويد.
+            التطبيق بيفتح الموقع الحالي https://offers-eg.ahmadzaky8010.workers.dev
+            فكل تحديث على الموقع بيوصل من غير ما تنزّل نسخة جديدة.
+          files: android/app/build/outputs/apk/release/app-release.apk
+          fail_on_unmatched_files: true
