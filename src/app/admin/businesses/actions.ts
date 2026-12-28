@@ -41,3 +41,24 @@ export async function approveMany(ids: string[]) {
   revalidatePath('/admin/businesses');
   return { ok: String(ids.length) } as ReviewState;
 }
+
+export async function setBusinessCategory(businessId: string, categoryId: number | null) {
+  const supabase = await staffClient();
+  if (!supabase) return { error: 'مش مسموح.' } as ReviewState;
+
+  const { error: clearError } = await supabase
+    .from('business_categories')
+    .delete()
+    .eq('business_id', businessId);
+  if (clearError) return { error: clearError.message } as ReviewState;
+
+  if (categoryId) {
+    const { error } = await supabase
+      .from('business_categories')
+      .insert({ business_id: businessId, category_id: categoryId });
+    if (error) return { error: error.message } as ReviewState;
+  }
+
+  revalidatePath('/admin/businesses');
+  return { ok: 'category' } as ReviewState;
+}

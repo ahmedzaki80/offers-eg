@@ -4,6 +4,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { usingPreviewData } from '@/lib/data';
 import { Filters } from './filters';
 import { RowActions, BulkApprove } from './row-actions';
+import { CategoryPicker } from './category-picker';
 
 export const dynamic = 'force-dynamic';
 
@@ -12,7 +13,7 @@ type Row = {
   name_ar: string;
   created_at: string;
   branches: { address_line: string | null; areas: { name_ar: string; cities: { name_ar: string } | null } | null }[];
-  business_categories: { categories: { name_ar: string; slug: string } | null }[];
+  business_categories: { categories: { id: number; name_ar: string; slug: string } | null }[];
   sources: { url: string | null; label: string | null }[];
 };
 
@@ -28,6 +29,7 @@ export default async function AdminBusinessesPage({
   const page = Math.max(1, Number(params.page ?? '1') || 1);
 
   let rows: Row[] = [];
+  let categoryList: { id: number; name_ar: string }[] = [];
   if (!usingPreviewData) {
     const supabase = await supabaseServer();
     // The whole pending set is small (hundreds), so the filters and the counts
@@ -35,19 +37,30 @@ export default async function AdminBusinessesPage({
     const { data } = await supabase
       .from('businesses')
       .select(
-        'id,name_ar,created_at,branches(address_line,areas(name_ar,cities(name_ar))),business_categories(categories(name_ar,slug)),sources(url,label)',
+        'id,name_ar,created_at,branches(address_line,areas(name_ar,cities(name_ar))),business_categories(categories(id,name_ar,slug)),sources(url,label)',
       )
       .eq('status', 'pending')
       .order('created_at', { ascending: false })
       .limit(1000);
     rows = (data ?? []) as unknown as Row[];
+
+    const { data: cats } = await supabase
+      .from('categories')
+      .select('id,name_ar')
+      .eq('is_active', true)
+      .order('sort_order');
+    categoryList = (cats ?? []) as { id: number; name_ar: string }[];
   }
 
   const cityOf = (row: Row) => row.branches?.[0]?.areas?.cities?.name_ar ?? '—';
   const areaOf = (row: Row) => row.branches?.[0]?.areas?.name_ar ?? '—';
   const addressOf = (row: Row) => row.branches?.[0]?.address_line ?? '—';
   const categoriesOf = (row: Row) =>
-    (row.business_categories ?? []).map((bc) => bc.categories).filter(Boolean) as { name_ar: string; slug: string }[];
+    (row.business_categories ?? []).map((bc) => bc.categories).filter(Boolean) as {
+      id: number;
+      name_ar: string;
+      slug: string;
+    }[];
 
   const cityCounts = new Map<string, number>();
   const categoryCounts = new Map<string, number>();
@@ -126,6 +139,12 @@ export default async function AdminBusinessesPage({
             ) : (
               <span className="inline-block pt-1 text-xs text-muted">مفيش لينك مصدر</span>
             )}
+
+            <CategoryPicker
+              businessId={row.id}
+              categories={categoryList}
+              current={categoriesOf(row).map((c) => c.id)}
+            />
 
             <RowActions id={row.id} />
           </li>
