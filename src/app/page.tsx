@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { getHome, usingPreviewData, type OfferCard } from '@/lib/data';
+import { listApprovedBusinesses } from '@/lib/directory';
 import { formatPercent, formatPrice } from '@/lib/format';
 import { PreviewBanner } from '@/components/preview-banner';
 import { isStaff } from '@/lib/auth';
@@ -58,6 +59,9 @@ function Section({ title, offers }: { title: string; offers: OfferCard[] }) {
 export default async function HomePage() {
   const { categories, latest, ending, error } = await getHome();
   const staff = await isStaff();
+  const { businesses } = await listApprovedBusinesses();
+  const brands = businesses.filter((business) => business.is_brand);
+  const featuredBrands = brands.slice(0, 12);
 
   return (
     <main>
@@ -70,6 +74,9 @@ export default async function HomePage() {
             كل عروض المتاجر والمطاعم في محافظتك، محدّثة أسبوعيًا، وكل عرض جنبه مصدره.
           </p>
           <div className="flex gap-3 text-sm">
+            <Link href="/brands" className="text-muted underline">
+              المتاجر
+            </Link>
             <Link href="/favorites" className="text-muted underline">
               المفضلة
             </Link>
@@ -101,8 +108,34 @@ export default async function HomePage() {
 
         {latest.length === 0 && ending.length === 0 && !error ? (
           <p className="rounded-2xl border border-line p-6 text-sm text-muted">
-            مفيش عروض منشورة لسه. أول ما تنشر عرض من لوحة الجمع هيظهر هنا.
+            مفيش عروض منشورة لسه. المتاجر والبراندات موجودة تحت، وأول ما ينزل عرض هيظهر هنا.
           </p>
+        ) : null}
+
+        {featuredBrands.length > 0 ? (
+          <section className="space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <h2 className="text-lg font-semibold">براندات في الشرقية</h2>
+              <Link href="/brands?view=brands" className="text-sm text-teal underline">
+                كل المتاجر ({businesses.length})
+              </Link>
+            </div>
+            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+              {featuredBrands.map((brand) => (
+                <Link
+                  key={brand.id}
+                  href={`/business/${brand.id}`}
+                  className="rounded-2xl border border-line p-3 hover:border-ink/30"
+                >
+                  <div className="line-clamp-2 text-sm font-semibold leading-6">{brand.name_ar}</div>
+                  <div className="pt-1 text-xs text-muted">
+                    {brand.categories[0]?.name_ar ?? 'بدون فئة'}
+                    {brand.cities.length ? ` · ${brand.cities[0]}` : ''}
+                  </div>
+                </Link>
+              ))}
+            </div>
+          </section>
         ) : null}
 
         <Section title="أحدث العروض" offers={latest} />

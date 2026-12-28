@@ -1,5 +1,6 @@
 import Link from 'next/link';
 import { searchOffers } from '@/lib/search';
+import { filterBusinesses, listApprovedBusinesses } from '@/lib/directory';
 import { usingPreviewData } from '@/lib/data';
 import { formatPercent, formatPrice } from '@/lib/format';
 import { PreviewBanner } from '@/components/preview-banner';
@@ -25,6 +26,10 @@ export default async function SearchPage({
     sort,
     q: searchParamsValue.q,
   });
+
+  const searchText = searchParamsValue.q?.trim() ?? '';
+  const { businesses } = searchText ? await listApprovedBusinesses() : { businesses: [] };
+  const matchingBusinesses = searchText ? filterBusinesses(businesses, { q: searchText }).slice(0, 12) : [];
 
   const buildHref = (next: { sort?: string; category?: string }) => {
     const params = new URLSearchParams();
@@ -87,8 +92,32 @@ export default async function SearchPage({
 
         {offers.length === 0 && !error ? (
           <p className="rounded-2xl border border-line p-6 text-sm text-muted">
-            مفيش عروض مطابقة للفلتر ده. جرّب فئة تانية أو امسح البحث.
+            {matchingBusinesses.length > 0
+              ? 'مفيش عروض مطابقة للفلتر ده، بس فيه متاجر بالاسم ده تحت.'
+              : 'مفيش عروض مطابقة للفلتر ده. جرّب فئة تانية أو امسح البحث.'}
           </p>
+        ) : null}
+
+        {matchingBusinesses.length > 0 ? (
+          <section className="space-y-3">
+            <h2 className="text-lg font-semibold">متاجر ({matchingBusinesses.length})</h2>
+            <ul className="grid grid-cols-1 gap-2 md:grid-cols-2">
+              {matchingBusinesses.map((business) => (
+                <li key={business.id}>
+                  <Link
+                    href={`/business/${business.id}`}
+                    className="flex min-h-14 items-center justify-between gap-3 rounded-2xl border border-line bg-white px-4 py-3 hover:border-ink/30"
+                  >
+                    <span className="text-sm font-semibold">{business.name_ar}</span>
+                    <span className="shrink-0 text-xs text-muted">
+                      {business.categories[0]?.name_ar ?? 'بدون فئة'}
+                      {business.cities.length ? ` · ${business.cities[0]}` : ''}
+                    </span>
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          </section>
         ) : null}
 
         <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
