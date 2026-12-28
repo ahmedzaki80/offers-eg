@@ -1,0 +1,16 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  --font-sans: "Cairo", "Segoe UI", system-ui, sans-serif;
+}
+
+html[dir='rtl'] body {
+  font-family: var(--font-sans);
+}
+
+body {
+  background: #fff;
+  color: #251f21;
+}
