@@ -1,8 +1,10 @@
 import Link from 'next/link';
+import { requireStaff } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-export default function AdminOffersPage() {
+export default async function AdminOffersPage() {
+  await requireStaff();
   return (
     <main className="mx-auto max-w-3xl space-y-5 p-4 pb-16 md:p-6">
       <Link href="/" className="text-sm text-muted">

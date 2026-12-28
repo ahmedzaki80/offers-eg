@@ -3,6 +3,7 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { usingPreviewData } from '@/lib/data';
 import { formatDate, formatPrice } from '@/lib/format';
 import { publishOffer, removeOffer } from './actions';
+import { requireStaff } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -18,6 +19,7 @@ type Row = {
 };
 
 export default async function ReviewPage() {
+  await requireStaff();
   let rows: Row[] = [];
   let error: string | null = null;
 

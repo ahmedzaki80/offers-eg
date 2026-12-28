@@ -1,10 +1,12 @@
 import Link from 'next/link';
 import { usingPreviewData } from '@/lib/data';
 import ImportForm from './form';
+import { requireStaff } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
-export default function ImportPage() {
+export default async function ImportPage() {
+  await requireStaff();
   return (
     <main className="mx-auto max-w-3xl space-y-5 p-4 pb-16 md:p-6">
       <Link href="/admin/offers" className="text-sm text-muted">

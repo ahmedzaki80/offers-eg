@@ -3,10 +3,12 @@ import { supabaseServer } from '@/lib/supabase/server';
 import { usingPreviewData } from '@/lib/data';
 import { fixtureCategories } from '@/lib/fixtures';
 import NewOfferForm from './form';
+import { requireStaff } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
 export default async function NewOfferPage() {
+  await requireStaff();
   let categories: { id: number; name_ar: string }[] = fixtureCategories;
 
   if (!usingPreviewData) {
