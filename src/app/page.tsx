@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getHome, usingPreviewData, type OfferCard } from '@/lib/data';
 import { formatPercent, formatPrice } from '@/lib/format';
 import { PreviewBanner } from '@/components/preview-banner';
+import { isStaff } from '@/lib/auth';
 
 export const dynamic = 'force-dynamic';
 
@@ -56,6 +57,7 @@ function Section({ title, offers }: { title: string; offers: OfferCard[] }) {
 
 export default async function HomePage() {
   const { categories, latest, ending, error } = await getHome();
+  const staff = await isStaff();
 
   return (
     <main>
@@ -71,9 +73,11 @@ export default async function HomePage() {
             <Link href="/favorites" className="text-muted underline">
               المفضلة
             </Link>
-            <Link href="/admin/offers" className="text-muted underline">
-              إدخال العروض
-            </Link>
+            {staff ? (
+              <Link href="/admin/offers" className="text-muted underline">
+                إدخال العروض
+              </Link>
+            ) : null}
           </div>
         </header>
 
