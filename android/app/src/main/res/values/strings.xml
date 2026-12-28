@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">عروض الشرقية</string>
+    <string name="offline_title">مفيش نت</string>
+    <string name="offline_body">اتأكد من الاتصال بالإنترنت وجرّب تاني. العروض محتاجة نت عشان تفتح.</string>
+    <string name="offline_retry">جرّب تاني</string>
+    <string name="link_unavailable">مفيش تطبيق على الموبايل يفتح اللينك ده.</string>
+</resources>
