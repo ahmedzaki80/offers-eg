@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import { getOffer, usingPreviewData } from '@/lib/data';
 import { formatDate, formatPercent, formatPrice } from '@/lib/format';
+import { toggleFavorite } from './actions';
 import { PreviewBanner } from '@/components/preview-banner';
 
 export const dynamic = 'force-dynamic';
@@ -76,6 +77,13 @@ export default async function OfferPage({ params }: { params: { id: string } }) 
             <p className="whitespace-pre-line text-sm leading-7 text-muted">{offer.terms_ar}</p>
           </div>
         ) : null}
+
+        <form action={toggleFavorite}>
+          <input type="hidden" name="offer_id" value={offer.id} />
+          <button type="submit" className="rounded-full border border-line px-4 py-2 text-sm">
+            احفظ العرض
+          </button>
+        </form>
 
         {offer.source_url ? (
           <a

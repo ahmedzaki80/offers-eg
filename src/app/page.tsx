@@ -67,6 +67,14 @@ export default async function HomePage() {
           <p className="text-sm leading-7 text-muted">
             كل عروض المتاجر والمطاعم في محافظتك، محدّثة أسبوعيًا، وكل عرض جنبه مصدره.
           </p>
+          <div className="flex gap-3 text-sm">
+            <Link href="/favorites" className="text-muted underline">
+              المفضلة
+            </Link>
+            <Link href="/admin/offers" className="text-muted underline">
+              إدخال العروض
+            </Link>
+          </div>
         </header>
 
         {error ? (
