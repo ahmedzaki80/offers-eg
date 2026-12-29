@@ -66,6 +66,19 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
                 {days}
               </span>
             ) : null}
+            {offer.cover_path && offer.cover_source_url ? (
+              <p className="absolute bottom-0 start-0 max-w-full truncate bg-white/85 px-2.5 py-1 text-[10px] text-muted backdrop-blur-sm">
+                صورة المنتج من{' '}
+                <a
+                  href={offer.cover_source_url}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="font-semibold text-brand"
+                >
+                  صفحة المصدر
+                </a>
+              </p>
+            ) : null}
           </div>
         </div>
 

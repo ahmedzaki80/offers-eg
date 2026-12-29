@@ -94,6 +94,21 @@ export default function NewOfferForm({
       </div>
 
       <label className="block space-y-1">
+        <span className="text-[12px] font-semibold text-muted">أو رابط صورة المنتج من صفحة البراند</span>
+        <input
+          name="product_image_url"
+          type="url"
+          dir="ltr"
+          inputMode="url"
+          placeholder="https://…/product.jpg"
+          className="h-12 w-full rounded-xl border border-line px-3 text-[13px] outline-none focus:border-brand/40"
+        />
+        <span className="block text-[11px] leading-5 text-muted">
+          بنحمّلها وبنخزّنها عندنا، مش بنسيبها مربوطة بموقع البراند. لو الرابط مش راضي يتحمّل، صوّر المنتج من الموبايل فوق.
+        </span>
+      </label>
+
+      <label className="block space-y-1">
         <span className="text-[12px] font-semibold text-muted">المتجر</span>
         <input
           name="business_name"

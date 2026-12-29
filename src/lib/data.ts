@@ -34,6 +34,7 @@ export type OfferDetail = {
   title_ar: string;
   description_ar: string | null;
   cover_path: string | null;
+  cover_source_url: string | null;
   original_price: number | null;
   offer_price: number | null;
   discount_percent: number | null;
@@ -229,7 +230,7 @@ export async function getOffer(id: string): Promise<OfferDetail | null> {
   const { data, error } = await supabase
     .from('offers')
     .select(
-      'id,title_ar,description_ar,cover_path,original_price,offer_price,discount_percent,starts_at,ends_at,terms_ar,source_url,attribution_text,businesses(id,name_ar,is_brand,branches(id,address_line,phone,areas(name_ar,cities(name_ar)))),categories(name_ar,slug)',
+      'id,title_ar,description_ar,cover_path,cover_source_url,original_price,offer_price,discount_percent,starts_at,ends_at,terms_ar,source_url,attribution_text,businesses(id,name_ar,is_brand,branches(id,address_line,phone,areas(name_ar,cities(name_ar)))),categories(name_ar,slug)',
     )
     .eq('id', id)
     .maybeSingle();
@@ -255,6 +256,7 @@ export async function getOffer(id: string): Promise<OfferDetail | null> {
     title_ar: String(row.title_ar ?? ''),
     description_ar: (row.description_ar as string | null) ?? null,
     cover_path: (row.cover_path as string | null) ?? null,
+    cover_source_url: (row.cover_source_url as string | null) ?? null,
     original_price: num(row.original_price),
     offer_price: num(row.offer_price),
     discount_percent: num(row.discount_percent),

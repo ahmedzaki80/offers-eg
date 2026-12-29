@@ -28,6 +28,44 @@ function dayFromNow(days: number): string {
 }
 
 /**
+ * The product photo has to live in our own bucket: hotlinking a brand CDN
+ * breaks the moment they rotate the file or start blocking referrers. So the
+ * editor pastes the photo's address from the brand page and we copy the bytes
+ * here. When the brand blocks the download, the editor photographs the product
+ * from the phone instead and the upload path above handles it.
+ */
+async function copyProductImage(
+  supabase: Awaited<ReturnType<typeof supabaseServer>>,
+  url: string,
+): Promise<{ path: string } | { error: string }> {
+  try {
+    const res = await fetch(url, {
+      headers: {
+        'user-agent': 'Mozilla/5.0 (compatible; offers-eg/1.0)',
+        accept: 'image/avif,image/webp,image/jpeg,image/png,*/*',
+      },
+      redirect: 'follow',
+    });
+    if (!res.ok) return { error: `موقع البراند رجّع ${res.status} للصورة. نزّلها وارفعها من الموبايل.` };
+    const type = (res.headers.get('content-type') ?? '').split(';')[0].trim();
+    if (!type.startsWith('image/')) return { error: 'الرابط ده مش صورة.' };
+    const bytes = await res.arrayBuffer();
+    if (bytes.byteLength < 4_000) return { error: 'الصورة صغيرة أو مش موجودة.' };
+    if (bytes.byteLength > 6_000_000) return { error: 'الصورة أكبر من ٦ ميجا، صوّرها من الموبايل.' };
+    const ext = type === 'image/png' ? 'png' : type === 'image/webp' ? 'webp' : 'jpg';
+    const path = `${new Date().toISOString().slice(0, 10)}/${crypto.randomUUID()}.${ext}`;
+    const { error } = await supabase.storage
+      .from('offer-images')
+      .upload(path, bytes, { cacheControl: '31536000', contentType: type, upsert: false });
+    if (error) return { error: `الصورة مترفعتش: ${error.message}` };
+    const { data } = supabase.storage.from('offer-images').getPublicUrl(path);
+    return { path: data.publicUrl };
+  } catch {
+    return { error: 'مش قادر أحمّل الصورة من الرابط ده. نزّلها وارفعها من الموبايل.' };
+  }
+}
+
+/**
  * One form, two buttons: publish it now, or keep it as a draft for the review queue.
  * The shop is matched by name and created only when it is new, so posting ten offers
  * for the same shop does not leave ten copies of it.
@@ -92,6 +130,14 @@ export async function saveOffer(_prev: FormState, form: FormData): Promise<FormS
   const now = new Date().toISOString();
   const status = intent === 'publish' ? 'published' : 'collected';
 
+  let coverPath = str(form, 'cover_path');
+  const productImage = str(form, 'product_image_url');
+  if (!coverPath && productImage) {
+    const copied = await copyProductImage(supabase, productImage);
+    if ('error' in copied) return { error: copied.error };
+    coverPath = copied.path;
+  }
+
   const { data: offer, error: offerError } = await supabase
     .from('offers')
     .insert({
@@ -99,7 +145,9 @@ export async function saveOffer(_prev: FormState, form: FormData): Promise<FormS
       category_id: categoryId,
       title_ar: title,
       description_ar: str(form, 'description'),
-      cover_path: str(form, 'cover_path'),
+      cover_path: coverPath,
+      cover_source_url: coverPath ? str(form, 'source_url') : null,
+      cover_captured_at: coverPath ? now : null,
       original_price: originalPrice,
       offer_price: offerPrice,
       starts_at: today,
