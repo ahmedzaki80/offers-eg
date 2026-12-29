@@ -1,9 +1,47 @@
 import Image from 'next/image';
+import type { ComponentType } from 'react';
 import logos from '@/lib/brand-logos.json';
 import { fontFamilyFor, wordmarkFor } from '@/lib/brand-wordmarks';
+import {
+  IconBasket,
+  IconChip,
+  IconCup,
+  IconDumbbell,
+  IconFork,
+  IconShirt,
+  IconSparkle,
+  IconTicket,
+  IconWasher,
+  IconWrench,
+} from './icons';
 
 type LogoMap = Record<string, { path: string; source: string }>;
 const LOGOS = logos as LogoMap;
+
+type CategoryMark = { Icon: ComponentType<{ className?: string }>; from: string; to: string; ink: string };
+
+const CATEGORY_MARKS: Record<string, CategoryMark> = {
+  cafes: { Icon: IconCup, from: '#f4ebe1', to: '#e7d5c1', ink: '#5a3b22' },
+  restaurants: { Icon: IconFork, from: '#f8e5e1', to: '#efcac3', ink: '#7a3226' },
+  'restaurants-fast': { Icon: IconFork, from: '#f8e5e1', to: '#efcac3', ink: '#7a3226' },
+  'restaurants-traditional': { Icon: IconFork, from: '#f8e5e1', to: '#efcac3', ink: '#7a3226' },
+  'restaurants-seafood': { Icon: IconFork, from: '#e6eef4', to: '#cfe0ea', ink: '#20556f' },
+  fashion: { Icon: IconShirt, from: '#f3e9f1', to: '#e4d1e1', ink: '#4d2b48' },
+  'fashion-men': { Icon: IconShirt, from: '#e9eef3', to: '#d6e0e9', ink: '#2b4257' },
+  'fashion-women': { Icon: IconShirt, from: '#f3e9f1', to: '#e4d1e1', ink: '#4d2b48' },
+  'fashion-kids': { Icon: IconShirt, from: '#f6efe2', to: '#ecdcbe', ink: '#6b4a17' },
+  'fashion-shoes': { Icon: IconShirt, from: '#efece6', to: '#ded7cb', ink: '#463c2c' },
+  'fashion-accessories': { Icon: IconShirt, from: '#efece6', to: '#ded7cb', ink: '#463c2c' },
+  supermarkets: { Icon: IconBasket, from: '#e9f2e7', to: '#d4e7d0', ink: '#2f5b32' },
+  beauty: { Icon: IconSparkle, from: '#f8e9ef', to: '#f0d4df', ink: '#7a3552' },
+  electronics: { Icon: IconChip, from: '#e8eef7', to: '#d4e0ef', ink: '#234a75' },
+  appliances: { Icon: IconWasher, from: '#ebeff1', to: '#d9e1e5', ink: '#2c434c' },
+  sports: { Icon: IconDumbbell, from: '#e6f1ef', to: '#d0e4e0', ink: '#1f5a52' },
+  entertainment: { Icon: IconTicket, from: '#eceaf7', to: '#dad6ef', ink: '#3b3577' },
+  services: { Icon: IconWrench, from: '#f1f1ec', to: '#e1e1d9', ink: '#3a3a33' },
+};
+
+const FALLBACK_MARK: CategoryMark = CATEGORY_MARKS.services;
 
 /** Tints for shops that are not brands: a plain field behind their own name. */
 const LOCAL_TONES = [
@@ -80,6 +118,7 @@ export function BrandMark({
   name,
   nameEn,
   isBrand = false,
+  categorySlug,
   size = 'md',
   rounded,
 }: {
@@ -87,6 +126,7 @@ export function BrandMark({
   name: string;
   nameEn?: string | null;
   isBrand?: boolean;
+  categorySlug?: string | null;
   size?: Size;
   rounded?: string;
 }) {
@@ -140,6 +180,24 @@ export function BrandMark({
     );
   }
 
+  // Shops that are not brands: a category mark, so the row's own name is not
+  // repeated inside the tile. Without a category, two words of the name.
+  const mark = categorySlug ? CATEGORY_MARKS[categorySlug] ?? FALLBACK_MARK : null;
+  if (mark) {
+    const iconSize = Math.round(box.h * (size === 'sm' ? 0.46 : 0.42));
+    return (
+      <span
+        className={shell}
+        style={{ background: `linear-gradient(150deg, ${mark.from}, ${mark.to})` }}
+        aria-hidden
+      >
+        <span className="relative" style={{ width: iconSize, height: iconSize, color: mark.ink }}>
+          <mark.Icon />
+        </span>
+      </span>
+    );
+  }
+
   const tone = brandTone(name);
   const label = shortName(name);
   const fontSize = localFontSize(label, box.w, box.h);
@@ -157,6 +215,16 @@ export function BrandMark({
       </span>
     </span>
   );
+}
+
+/**
+ * True when the tile itself carries the brand's Latin name, so a page header
+ * does not need to print it again underneath.
+ */
+export function tileCarriesLatin(id: string, name: string, nameEn?: string | null): boolean {
+  if (LOGOS[id]) return true;
+  const label = wordmarkFor(name, nameEn).label;
+  return /[A-Za-z]/.test(label);
 }
 
 export function hasLogo(id: string): boolean {

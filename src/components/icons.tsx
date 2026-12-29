@@ -79,3 +79,101 @@ export function IconTag({ className = '' }: { className?: string }) {
     </svg>
   );
 }
+
+// Category marks: one per family, drawn on the same 24 grid as the icons above.
+const CAT = 'h-full w-full';
+
+export function IconCup({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${CAT} ${className}`} aria-hidden>
+      <path d="M4 9h12v5a5 5 0 0 1-5 5H9a5 5 0 0 1-5-5V9Z" />
+      <path d="M16 10h2a2.5 2.5 0 0 1 0 5h-2" />
+      <path d="M6 5.5c0-1 1-1.5 1-2.5M10 5.5c0-1 1-1.5 1-2.5" />
+    </svg>
+  );
+}
+
+export function IconFork({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${CAT} ${className}`} aria-hidden>
+      <path d="M7 3v4M10 3v4M13 3v4" />
+      <path d="M7 7h6v1.5a3 3 0 0 1-6 0V7Z" />
+      <path d="M10 11.5V21" />
+      <path d="M17.5 3c1.4 1.6 2.1 3.4 2.1 5.3 0 1.5-1 2.5-2.1 2.5s-2.1-1-2.1-2.5c0-1.9.7-3.7 2.1-5.3Z" />
+      <path d="M17.5 10.8V21" />
+    </svg>
+  );
+}
+
+export function IconShirt({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${CAT} ${className}`} aria-hidden>
+      <path d="M9 3 4 6l1.5 4L8 9v12h8V9l2.5 1L20 6l-5-3" />
+      <path d="M9 3a3 3 0 0 0 6 0" />
+    </svg>
+  );
+}
+
+export function IconBasket({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${CAT} ${className}`} aria-hidden>
+      <path d="M3 9h18l-1.8 9.2a2 2 0 0 1-2 1.8H6.8a2 2 0 0 1-2-1.8L3 9Z" />
+      <path d="M8 9 10.5 3M16 9 13.5 3" />
+      <path d="M9.5 13v3M14.5 13v3" />
+    </svg>
+  );
+}
+
+export function IconSparkle({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${CAT} ${className}`} aria-hidden>
+      <path d="M12 3l1.9 5.1L19 10l-5.1 1.9L12 17l-1.9-5.1L5 10l5.1-1.9L12 3Z" />
+      <path d="M18.5 16.5l.8 2.2 2.2.8-2.2.8-.8 2.2-.8-2.2-2.2-.8 2.2-.8.8-2.2Z" />
+    </svg>
+  );
+}
+
+export function IconChip({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${CAT} ${className}`} aria-hidden>
+      <rect x="6" y="6" width="12" height="12" rx="2.5" />
+      <path d="M10 3v3M14 3v3M10 18v3M14 18v3M3 10h3M3 14h3M18 10h3M18 14h3" />
+    </svg>
+  );
+}
+
+export function IconWasher({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${CAT} ${className}`} aria-hidden>
+      <rect x="4" y="3" width="16" height="18" rx="2.5" />
+      <circle cx="12" cy="14" r="4" />
+      <path d="M7.5 6.5h.01M11 6.5h.01" />
+    </svg>
+  );
+}
+
+export function IconDumbbell({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${CAT} ${className}`} aria-hidden>
+      <path d="M4 9v6M7 7v10M17 7v10M20 9v6M7 12h10" />
+    </svg>
+  );
+}
+
+export function IconTicket({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${CAT} ${className}`} aria-hidden>
+      <path d="M3 8.5V6a1 1 0 0 1 1-1h16a1 1 0 0 1 1 1v2.5a3.5 3.5 0 0 0 0 7V18a1 1 0 0 1-1 1H4a1 1 0 0 1-1-1v-2.5a3.5 3.5 0 0 0 0-7Z" />
+      <path d="M13 8v1.5M13 11.5v1M13 14.5V16" />
+    </svg>
+  );
+}
+
+export function IconWrench({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7" strokeLinecap="round" strokeLinejoin="round" className={`${CAT} ${className}`} aria-hidden>
+      <path d="M14.5 3a5.5 5.5 0 0 0-4.9 8L4 16.6 7.4 20l5.6-5.6A5.5 5.5 0 1 0 14.5 3Z" />
+      <circle cx="15.5" cy="8.5" r="1.6" />
+    </svg>
+  );
+}

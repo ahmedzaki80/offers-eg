@@ -22,7 +22,7 @@ export function BusinessCard({
       style={{ animationDelay: `${Math.min(index, 12) * 45}ms` }}
     >
       <div className="flex items-center gap-3">
-        <BrandMark id={business.id} name={business.name_ar} nameEn={business.name_en} isBrand={business.is_brand} size="md" />
+        <BrandMark id={business.id} name={business.name_ar} nameEn={business.name_en} isBrand={business.is_brand} categorySlug={business.categories[0]?.slug} size="md" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <span className="truncate text-[15px] font-semibold leading-6">{business.name_ar}</span>
@@ -60,7 +60,7 @@ export function BusinessRow({ business, index = 0 }: { business: DirectoryBusine
       className="tap enter flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-line bg-white px-3 py-2.5 shadow-card hover:border-brand/30"
       style={{ animationDelay: `${Math.min(index, 10) * 40}ms` }}
     >
-      <BrandMark id={business.id} name={business.name_ar} nameEn={business.name_en} isBrand={business.is_brand} size="sm" />
+      <BrandMark id={business.id} name={business.name_ar} nameEn={business.name_en} isBrand={business.is_brand} categorySlug={business.categories[0]?.slug} size="sm" />
       <span className="min-w-0 flex-1 truncate text-sm font-semibold">{business.name_ar}</span>
       <span className="shrink-0 truncate text-[11px] text-muted">
         {business.categories[0]?.name_ar ?? 'بدون فئة'}

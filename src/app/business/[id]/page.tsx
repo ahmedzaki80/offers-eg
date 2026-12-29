@@ -4,7 +4,7 @@ import type { Metadata } from 'next';
 import { getApprovedBusiness } from '@/lib/directory';
 import { usingPreviewData } from '@/lib/data';
 import { PreviewBanner } from '@/components/preview-banner';
-import { BrandMark } from '@/components/brand-mark';
+import { BrandMark, tileCarriesLatin } from '@/components/brand-mark';
 import { IconArrow, IconPhone, IconPin, IconStore } from '@/components/icons';
 
 export const dynamic = 'force-dynamic';
@@ -39,9 +39,16 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
             كل المتاجر
           </Link>
 
-          <div className="enter flex items-center gap-4 pt-4">
-            <BrandMark id={business.id} name={business.name_ar} nameEn={business.name_en} isBrand={business.is_brand} size="xl" />
-            <div className="min-w-0">
+          <div className="enter flex flex-col items-start gap-3 pt-4 sm:flex-row sm:items-center sm:gap-4">
+            <BrandMark
+              id={business.id}
+              name={business.name_ar}
+              nameEn={business.name_en}
+              isBrand={business.is_brand}
+              categorySlug={business.categories[0]?.slug}
+              size="xl"
+            />
+            <div className="min-w-0 flex-1">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-[26px] font-bold leading-9">{business.name_ar}</h1>
                 {business.is_brand ? (
@@ -50,7 +57,9 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
                   </span>
                 ) : null}
               </div>
-              {business.name_en ? <div className="num pt-0.5 text-xs text-muted">{business.name_en}</div> : null}
+              {business.name_en && !tileCarriesLatin(business.id, business.name_ar, business.name_en) ? (
+                <div className="num pt-0.5 text-xs text-muted">{business.name_en}</div>
+              ) : null}
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-[11px] text-muted">
                 <span className="inline-flex items-center gap-1">
                   <IconStore className="h-3.5 w-3.5" />
