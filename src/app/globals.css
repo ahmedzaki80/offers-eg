@@ -89,3 +89,9 @@ body {
     transform: none;
   }
 }
+
+/* Grid and flex lists must be able to shrink below their content width on a phone. */
+.grid > li,
+.flex > li {
+  min-width: 0;
+}

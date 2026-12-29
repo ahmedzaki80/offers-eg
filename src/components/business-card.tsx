@@ -18,11 +18,11 @@ export function BusinessCard({
   return (
     <Link
       href={`/business/${business.id}`}
-      className="tap enter block rounded-3xl border border-line bg-white p-3.5 shadow-card hover:border-brand/30 hover:shadow-lift"
+      className="tap enter block overflow-hidden rounded-3xl border border-line bg-white p-3.5 shadow-card hover:border-brand/30 hover:shadow-lift"
       style={{ animationDelay: `${Math.min(index, 12) * 45}ms` }}
     >
       <div className="flex items-center gap-3">
-        <BrandMark id={business.id} name={business.name_ar} size="md" />
+        <BrandMark id={business.id} name={business.name_ar} nameEn={business.name_en} isBrand={business.is_brand} size="md" />
         <div className="min-w-0 flex-1">
           <div className="flex items-center gap-1.5">
             <span className="truncate text-[15px] font-semibold leading-6">{business.name_ar}</span>
@@ -57,12 +57,12 @@ export function BusinessRow({ business, index = 0 }: { business: DirectoryBusine
   return (
     <Link
       href={`/business/${business.id}`}
-      className="tap enter flex items-center gap-3 rounded-2xl border border-line bg-white px-3 py-2.5 shadow-card hover:border-brand/30"
+      className="tap enter flex w-full min-w-0 items-center gap-3 overflow-hidden rounded-2xl border border-line bg-white px-3 py-2.5 shadow-card hover:border-brand/30"
       style={{ animationDelay: `${Math.min(index, 10) * 40}ms` }}
     >
-      <BrandMark id={business.id} name={business.name_ar} size="sm" rounded="rounded-xl" />
+      <BrandMark id={business.id} name={business.name_ar} nameEn={business.name_en} isBrand={business.is_brand} size="sm" />
       <span className="min-w-0 flex-1 truncate text-sm font-semibold">{business.name_ar}</span>
-      <span className="shrink-0 text-[11px] text-muted">
+      <span className="shrink-0 truncate text-[11px] text-muted">
         {business.categories[0]?.name_ar ?? 'بدون فئة'}
         {business.cities[0] ? ` · ${business.cities[0]}` : ''}
       </span>
@@ -77,7 +77,7 @@ export function CardSkeleton({ index = 0 }: { index?: number }) {
       style={{ animationDelay: `${Math.min(index, 8) * 40}ms` }}
     >
       <div className="flex items-center gap-3">
-        <div className="skeleton h-14 w-14 rounded-2xl" />
+        <div className="skeleton h-14 w-[88px] rounded-2xl" />
         <div className="flex-1 space-y-2">
           <div className="skeleton h-3.5 w-2/3 rounded-full" />
           <div className="skeleton h-3 w-1/3 rounded-full" />

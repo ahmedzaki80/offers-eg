@@ -15,6 +15,96 @@ const plexArabic = localFont({
   fallback: ['Segoe UI', 'system-ui', 'sans-serif'],
 });
 
+const wmAnton = localFont({
+  src: '../../public/fonts/wordmark-anton-400.woff2',
+  weight: '400',
+  style: 'normal',
+  variable: '--wm-anton',
+  display: 'swap',
+  preload: false,
+});
+
+const wmArchivo700 = localFont({
+  src: '../../public/fonts/wordmark-archivo-700.woff2',
+  weight: '700',
+  style: 'normal',
+  variable: '--wm-archivo-700',
+  display: 'swap',
+  preload: false,
+});
+
+const wmArchivo800 = localFont({
+  src: '../../public/fonts/wordmark-archivo-800.woff2',
+  weight: '800',
+  style: 'normal',
+  variable: '--wm-archivo-800',
+  display: 'swap',
+  preload: false,
+});
+
+const wmArchivo700i = localFont({
+  src: '../../public/fonts/wordmark-archivo-700i.woff2',
+  weight: '700',
+  style: 'italic',
+  variable: '--wm-archivo-700i',
+  display: 'swap',
+  preload: false,
+});
+
+const wmMontserrat700 = localFont({
+  src: '../../public/fonts/wordmark-montserrat-700.woff2',
+  weight: '700',
+  style: 'normal',
+  variable: '--wm-montserrat-700',
+  display: 'swap',
+  preload: false,
+});
+
+const wmMontserrat800 = localFont({
+  src: '../../public/fonts/wordmark-montserrat-800.woff2',
+  weight: '800',
+  style: 'normal',
+  variable: '--wm-montserrat-800',
+  display: 'swap',
+  preload: false,
+});
+
+const wmMontserrat800i = localFont({
+  src: '../../public/fonts/wordmark-montserrat-800i.woff2',
+  weight: '800',
+  style: 'italic',
+  variable: '--wm-montserrat-800i',
+  display: 'swap',
+  preload: false,
+});
+
+const wmPlayfair600 = localFont({
+  src: '../../public/fonts/wordmark-playfair-600.woff2',
+  weight: '600',
+  style: 'normal',
+  variable: '--wm-playfair-600',
+  display: 'swap',
+  preload: false,
+});
+
+const wmBaloo700 = localFont({
+  src: '../../public/fonts/wordmark-baloo-700.woff2',
+  weight: '700',
+  style: 'normal',
+  variable: '--wm-baloo-700',
+  display: 'swap',
+  preload: false,
+});
+
+const wmBarlowcond700 = localFont({
+  src: '../../public/fonts/wordmark-barlowcond-700.woff2',
+  weight: '700',
+  style: 'normal',
+  variable: '--wm-barlowcond-700',
+  display: 'swap',
+  preload: false,
+});
+
 export const metadata: Metadata = {
   title: 'عروض الشرقية | عروض وخصومات محلية',
   description: 'كل عروض وخصومات المتاجر والمطاعم في محافظتك، في مكان واحد.',
@@ -28,7 +118,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="ar" dir="rtl" className={plexArabic.variable}>
+    <html lang="ar" dir="rtl" className={`${plexArabic.variable} ${wmAnton.variable} ${wmArchivo700.variable} ${wmArchivo800.variable} ${wmArchivo700i.variable} ${wmMontserrat700.variable} ${wmMontserrat800.variable} ${wmMontserrat800i.variable} ${wmPlayfair600.variable} ${wmBaloo700.variable} ${wmBarlowcond700.variable}`}>
       <body>
         <AuthFragmentHandler />
         {children}

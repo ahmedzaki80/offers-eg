@@ -181,7 +181,7 @@ export default async function HomePage() {
                   className="tap enter flex flex-col items-center gap-2 rounded-3xl border border-line bg-white p-4 text-center shadow-card hover:border-brand/30 hover:shadow-lift"
                   style={{ animationDelay: `${index * 45}ms` }}
                 >
-                  <BrandMark id={brand.id} name={brand.name_ar} size="lg" />
+                  <BrandMark id={brand.id} name={brand.name_ar} nameEn={brand.name_en} isBrand={brand.is_brand} size="lg" />
                   <span className="line-clamp-2 pt-1 text-[13px] font-semibold leading-5">{brand.name_ar}</span>
                   <span className="text-[11px] text-muted">{brand.categories[0]?.name_ar ?? 'بدون فئة'}</span>
                 </Link>

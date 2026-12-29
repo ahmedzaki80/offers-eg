@@ -40,7 +40,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
           </Link>
 
           <div className="enter flex items-center gap-4 pt-4">
-            <BrandMark id={business.id} name={business.name_ar} size="xl" rounded="rounded-3xl" />
+            <BrandMark id={business.id} name={business.name_ar} nameEn={business.name_en} isBrand={business.is_brand} size="xl" />
             <div className="min-w-0">
               <div className="flex flex-wrap items-center gap-2">
                 <h1 className="text-[26px] font-bold leading-9">{business.name_ar}</h1>
