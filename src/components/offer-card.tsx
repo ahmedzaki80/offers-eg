@@ -73,17 +73,8 @@ export function OfferTile({
               loading={index < 3 ? 'eager' : 'lazy'}
               className="h-full w-full object-cover transition-transform duration-500 group-hover:scale-[1.03]"
             />
-            {store ? (
-              <span className="absolute start-2.5 top-2.5 rounded-xl bg-white/95 px-1.5 py-1 shadow-sm ring-1 ring-black/5">
-                <BrandMark
-                  id={store.id ?? offer.id}
-                  name={store.name_ar}
-                  isBrand={Boolean(store.is_brand)}
-                  categorySlug={offer.categories?.slug}
-                  size="sm"
-                />
-              </span>
-            ) : null}
+            {/* No brand chip over the photo: the picture is the product now, and
+                the store name sits one line below it. */}
           </>
         ) : (
           <div className="flex h-full w-full items-center justify-center">
