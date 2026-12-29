@@ -221,6 +221,7 @@ export async function getOffer(id: string): Promise<OfferDetail | null> {
     if (!offer) return null;
     return {
       ...offer,
+      cover_source_url: null,
       businesses: { id: offer.businesses.id, name_ar: offer.businesses.name_ar, is_brand: false },
       branches: [],
     };
