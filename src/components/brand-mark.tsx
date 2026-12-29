@@ -43,6 +43,12 @@ const CATEGORY_MARKS: Record<string, CategoryMark> = {
 
 const FALLBACK_MARK: CategoryMark = CATEGORY_MARKS.services;
 
+/** Icon and tint for a category slug, for tiles that carry no brand. */
+export function categoryMark(slug?: string | null) {
+  return (slug && CATEGORY_MARKS[slug]) || FALLBACK_MARK;
+}
+
+
 /** Tints for shops that are not brands: a plain field behind their own name. */
 const LOCAL_TONES = [
   { from: '#f2f4f1', to: '#e0e6df', ink: '#22322c' },

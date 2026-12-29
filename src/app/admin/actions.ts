@@ -21,7 +21,18 @@ function num(form: FormData, key: string): number | null {
   return Number.isFinite(value) ? value : null;
 }
 
-export async function createCollectedOffer(_prev: FormState, form: FormData): Promise<FormState> {
+function dayFromNow(days: number): string {
+  const date = new Date();
+  date.setDate(date.getDate() + days);
+  return date.toISOString().slice(0, 10);
+}
+
+/**
+ * One form, two buttons: publish it now, or keep it as a draft for the review queue.
+ * The shop is matched by name and created only when it is new, so posting ten offers
+ * for the same shop does not leave ten copies of it.
+ */
+export async function saveOffer(_prev: FormState, form: FormData): Promise<FormState> {
   if (usingPreviewData) {
     return { error: 'مفيش قاعدة بيانات متصلة. الإدخال محتاج مشروع Supabase ومفاتيحه في .env.local.' };
   }
@@ -32,44 +43,74 @@ export async function createCollectedOffer(_prev: FormState, form: FormData): Pr
   } = await supabase.auth.getUser();
   if (!user) return { error: 'لازم تسجل دخول بحساب فريق أول.' };
 
+  const { data: profile } = await supabase.from('profiles').select('role').eq('id', user.id).maybeSingle();
+  if (!profile || (profile.role !== 'admin' && profile.role !== 'editor')) {
+    return { error: 'الحساب ده مش من فريق النشر.' };
+  }
+
   const businessName = str(form, 'business_name');
   const title = str(form, 'title');
   const categoryId = num(form, 'category_id');
-  const endsAt = str(form, 'ends_at');
+  const offerPrice = num(form, 'offer_price');
+  const originalPrice = num(form, 'original_price');
+  const intent = form.get('intent') === 'draft' ? 'draft' : 'publish';
 
-  if (!businessName) return { error: 'اسم النشاط مطلوب.' };
-  if (!title) return { error: 'عنوان العرض مطلوب.' };
-  if (!categoryId) return { error: 'اختر الفئة.' };
-  if (!endsAt) return { error: 'تاريخ الانتهاء مطلوب.' };
-
-  const { data: business, error: businessError } = await supabase
-    .from('businesses')
-    .insert({ name_ar: businessName, status: 'approved' })
-    .select('id')
-    .single();
-
-  if (businessError || !business) {
-    return { error: `تعذّر إنشاء النشاط: ${businessError?.message ?? 'خطأ غير معروف'}` };
+  if (!businessName) return { error: 'اسم المتجر مطلوب.' };
+  if (!title) return { error: 'اكتب العرض في سطر.' };
+  if (!categoryId) return { error: 'اختار الفئة.' };
+  if (offerPrice === null) return { error: 'سعر العرض مطلوب.' };
+  if (originalPrice !== null && offerPrice > originalPrice) {
+    return { error: 'سعر العرض أكبر من السعر قبل الخصم. اتأكد من الأرقام.' };
   }
+
+  const today = new Date().toISOString().slice(0, 10);
+  const endsAt = str(form, 'ends_at') ?? dayFromNow(num(form, 'ends_days') ?? 7);
+  if (endsAt < today) return { error: 'تاريخ الانتهاء قديم.' };
+
+  let businessId: string;
+  const { data: existing } = await supabase
+    .from('businesses')
+    .select('id')
+    .ilike('name_ar', businessName)
+    .limit(1)
+    .maybeSingle();
+
+  if (existing?.id) {
+    businessId = existing.id;
+  } else {
+    const { data: created, error } = await supabase
+      .from('businesses')
+      .insert({ name_ar: businessName, status: 'approved' })
+      .select('id')
+      .single();
+    if (error || !created) {
+      return { error: `تعذّر إضافة المتجر: ${error?.message ?? 'خطأ غير معروف'}` };
+    }
+    businessId = created.id;
+  }
+
+  const now = new Date().toISOString();
+  const status = intent === 'publish' ? 'published' : 'collected';
 
   const { data: offer, error: offerError } = await supabase
     .from('offers')
     .insert({
-      business_id: business.id,
+      business_id: businessId,
       category_id: categoryId,
       title_ar: title,
       description_ar: str(form, 'description'),
       cover_path: str(form, 'cover_path'),
-      original_price: num(form, 'original_price'),
-      offer_price: num(form, 'offer_price'),
-      starts_at: str(form, 'starts_at') ?? new Date().toISOString().slice(0, 10),
+      original_price: originalPrice,
+      offer_price: offerPrice,
+      starts_at: today,
       ends_at: endsAt,
       terms_ar: str(form, 'terms'),
       source_url: str(form, 'source_url'),
       attribution_text: str(form, 'attribution'),
-      source_captured_at: new Date().toISOString(),
+      source_captured_at: now,
       collected_by: user.id,
-      status: 'collected',
+      status,
+      ...(intent === 'publish' ? { published_at: now, verified_at: now } : {}),
     })
     .select('id')
     .single();
@@ -78,8 +119,22 @@ export async function createCollectedOffer(_prev: FormState, form: FormData): Pr
     return { error: `تعذّر حفظ العرض: ${offerError?.message ?? 'خطأ غير معروف'}` };
   }
 
+  await supabase.from('audit_log').insert({
+    actor_id: user.id,
+    action: intent === 'publish' ? 'offer.publish' : 'offer.collect',
+    entity_type: 'offer',
+    entity_id: offer.id,
+    before: null,
+    after: { status },
+  });
+
+  revalidatePath('/');
+  revalidatePath('/search');
   revalidatePath('/admin/offers');
-  redirect(`/offers/${offer.id}`);
+  revalidatePath('/admin/offers/review');
+  revalidatePath(`/offers/${offer.id}`);
+
+  redirect(intent === 'publish' ? '/admin/offers?saved=published' : '/admin/offers?saved=draft');
 }
 
 export async function importCollectedOffers(_prev: FormState, form: FormData): Promise<FormState> {

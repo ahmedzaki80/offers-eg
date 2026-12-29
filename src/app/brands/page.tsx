@@ -120,7 +120,7 @@ export default async function BrandsPage({
             })}
           </div>
 
-          <div className="hide-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+          <div className="chip-scroll hide-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
             <Link
               href={hrefFor({ city: undefined, page: undefined })}
               className={`tap shrink-0 rounded-full px-3 py-1.5 text-xs ${
@@ -146,7 +146,7 @@ export default async function BrandsPage({
             ))}
           </div>
 
-          <div className="hide-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 md:mx-0 md:flex-wrap md:px-0">
+          <div className="chip-scroll hide-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 pb-0.5 md:mx-0 md:flex-wrap md:px-0">
             <Link
               href={hrefFor({ category: undefined, page: undefined })}
               className={`tap shrink-0 rounded-full px-3 py-1.5 text-xs ${

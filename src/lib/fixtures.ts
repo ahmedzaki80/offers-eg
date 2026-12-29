@@ -14,7 +14,8 @@ export type FixtureOffer = {
   source_url: string | null;
   attribution_text: string | null;
   businesses: FixtureBusiness;
-  categories: { name_ar: string };
+  categories: { name_ar: string; slug?: string };
+  city?: string | null;
 };
 
 function day(offset: number) {
@@ -162,3 +163,32 @@ export const fixtureOffers: FixtureOffer[] = [
     categories: { name_ar: 'مطاعم' },
   },
 ];
+
+/* Demo only (preview Worker with DEMO_OFFERS=1): posters stand in until real photos exist. */
+const SLUG_BY_NAME: Record<string, string> = {
+  'سوبرماركت وهايبر': 'supermarkets',
+  'مطاعم': 'restaurants',
+  'كافيهات': 'cafes',
+  'إلكترونيات': 'electronics',
+  'أزياء وملابس': 'fashion',
+  'جمال وعناية': 'beauty',
+};
+const DEMO_COVERS = ['/demo/offer-1.svg', '/demo/offer-2.svg', '/demo/offer-3.svg', '/demo/offer-4.svg'];
+
+const CITY_BY_BUSINESS: Record<string, string> = {
+  b1: 'الزقازيق',
+  b2: 'الزقازيق',
+  b3: 'بلبيس',
+  b4: 'العاشر من رمضان',
+  b5: 'الزقازيق',
+  b6: 'منيا القمح',
+  b7: 'بلبيس',
+};
+
+fixtureOffers.forEach((offer, index) => {
+  offer.categories = { ...offer.categories, slug: SLUG_BY_NAME[offer.categories.name_ar] ?? 'services' };
+  offer.city = CITY_BY_BUSINESS[offer.businesses.id] ?? 'الزقازيق';
+  if (!offer.cover_path && index < DEMO_COVERS.length) {
+    offer.cover_path = DEMO_COVERS[index];
+  }
+});

@@ -1,77 +1,113 @@
 import Link from 'next/link';
-import { getHome, usingPreviewData, type OfferCard } from '@/lib/data';
+import { getHome, usingPreviewData, type CityShelf, type OfferCard } from '@/lib/data';
 import { listApprovedBusinesses } from '@/lib/directory';
-import { formatPercent, formatPrice } from '@/lib/format';
 import { PreviewBanner } from '@/components/preview-banner';
 import { isStaff } from '@/lib/auth';
-import { BrandMark } from '@/components/brand-mark';
-import { IconArrow, IconSearch, IconSpark, IconStore } from '@/components/icons';
+import { BrandMark, categoryMark } from '@/components/brand-mark';
+import { OfferRow } from '@/components/offer-card';
+import { IconArrow, IconPin, IconSearch, IconSpark, IconStore, IconTag } from '@/components/icons';
+import { BRANDS, CITIES, OFFERS, STORES, countLabel } from '@/lib/arabic';
 
 export const dynamic = 'force-dynamic';
 
-function OfferCardView({ offer, index = 0 }: { offer: OfferCard; index?: number }) {
+function SectionHead({
+  title,
+  hint,
+  href,
+  linkLabel = 'الكل',
+}: {
+  title: string;
+  hint?: string;
+  href?: string;
+  linkLabel?: string;
+}) {
   return (
-    <Link
-      href={`/offers/${offer.id}`}
-      className="tap enter block overflow-hidden rounded-3xl border border-line bg-white shadow-card hover:border-brand/30 hover:shadow-lift"
-      style={{ animationDelay: `${index * 45}ms` }}
-    >
-      <div className="flex aspect-[4/3] items-center justify-center bg-sand text-xs text-muted">
-        {offer.cover_path ? (
-          // eslint-disable-next-line @next/next/no-img-element
-          <img src={offer.cover_path} alt={offer.title_ar} className="h-full w-full object-cover" />
-        ) : (
-          <span>صورة العرض</span>
-        )}
+    <div className="flex items-end justify-between gap-2">
+      <div>
+        <h2 className="text-[19px] font-extrabold tracking-tight">{title}</h2>
+        {hint ? <p className="pt-0.5 text-[11px] text-muted">{hint}</p> : null}
       </div>
-      <div className="space-y-1 p-3">
-        <div className="text-xs text-muted">{offer.businesses?.name_ar ?? ''}</div>
-        <div className="line-clamp-2 text-sm font-semibold leading-6">{offer.title_ar}</div>
-        <div className="flex items-center gap-2 pt-1">
-          {offer.discount_percent ? (
-            <span className="rounded-full bg-amber-soft px-2 py-0.5 text-xs font-semibold text-amber">
-              {formatPercent(offer.discount_percent)}
-            </span>
-          ) : null}
-          {offer.offer_price ? (
-            <span className="num whitespace-nowrap text-sm font-semibold">{formatPrice(offer.offer_price)}</span>
-          ) : null}
-        </div>
-      </div>
-    </Link>
+      {href ? (
+        <Link href={href} className="tap inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-brand">
+          {linkLabel}
+          <IconArrow className="h-3.5 w-3.5" />
+        </Link>
+      ) : null}
+    </div>
   );
 }
 
-function OfferSection({ title, offers }: { title: string; offers: OfferCard[] }) {
-  if (offers.length === 0) return null;
+/** Before the first offer is posted the shelf still has to look finished. */
+function EmptyOffers() {
   return (
-    <section className="space-y-3">
-      <h2 className="text-lg font-semibold">{title}</h2>
-      <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
-        {offers.map((offer, index) => (
-          <OfferCardView key={offer.id} offer={offer} index={index} />
-        ))}
+    <div className="overflow-hidden rounded-3xl border border-line bg-white shadow-card">
+      <div className="hero-mesh border-b border-line px-5 py-6">
+        <span className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white text-brand-deep shadow-card ring-1 ring-brand/10">
+          <IconTag className="h-6 w-6" />
+        </span>
+        <p className="pt-3 text-[15px] font-extrabold">لسه مفيش عروض النهاردة</p>
+        <p className="pt-1.5 text-[12px] leading-6 text-muted">
+          المتاجر والبراندات جاهزة تحت. أول ما ينزل عرض من اللوحة هيظهر هنا بنسبة الخصم وسعره ومصدره.
+        </p>
       </div>
+      <div className="flex items-center gap-2 px-5 py-4">
+        <Link href="/brands" className="tap inline-flex h-11 flex-1 items-center justify-center rounded-xl bg-brand text-sm font-semibold text-white">
+          شوف المتاجر
+        </Link>
+        <Link href="/search" className="tap inline-flex h-11 items-center justify-center rounded-xl border border-line px-4 text-sm font-semibold">
+          كل العروض
+        </Link>
+      </div>
+    </div>
+  );
+}
+
+function CitySections({ shelves }: { shelves: CityShelf[] }) {
+  if (shelves.length === 0) return null;
+  return (
+    <section className="space-y-4">
+      <SectionHead title="عروض قريبة منك" hint="مجمّعة بالمدينة" href="/search" />
+      {shelves.map((shelf) => (
+        <div key={shelf.city} className="space-y-2.5">
+          <div className="flex items-center justify-between gap-2">
+            <h3 className="inline-flex items-center gap-1.5 text-[13px] font-bold text-ink">
+              <IconPin className="h-4 w-4 text-brand" />
+              {shelf.city}
+            </h3>
+            <span className="rounded-full bg-sand px-2 py-0.5 text-[10.5px] text-muted">
+              {countLabel(shelf.offers.length, OFFERS)}
+            </span>
+          </div>
+          <OfferRow offers={shelf.offers.slice(0, 4)} />
+        </div>
+      ))}
     </section>
   );
 }
 
 export default async function HomePage() {
-  const { categories, latest, ending, error } = await getHome();
+  const { categories, latest, ending, shelves, error } = await getHome();
   const staff = await isStaff();
   const { businesses } = await listApprovedBusinesses();
   const brands = businesses.filter((business) => business.is_brand);
-  const featuredBrands = brands.slice(0, 8);
+  const featuredBrands = brands.slice(0, 10);
   const cities = new Set(businesses.flatMap((business) => business.cities));
+  const latestIds = new Set(latest.map((offer) => offer.id));
+  const endingOnly: OfferCard[] = ending.filter((offer) => !latestIds.has(offer.id));
+  const hasOffers = latest.length > 0 || endingOnly.length > 0;
 
   return (
     <main className="min-h-dvh">
       {usingPreviewData ? <PreviewBanner /> : null}
 
-      <div className="hero-mesh border-b border-line">
-        <div className="mx-auto max-w-5xl px-4 pb-8 pt-6 md:px-6 md:pb-10 md:pt-10">
+      {/* Hero: what this is, and the search within a thumb's reach. */}
+      <section className="hero-mesh relative overflow-hidden border-b border-line">
+        <div className="pointer-events-none absolute -start-16 -top-24 h-64 w-64 rounded-full bg-amber/15 blur-3xl" />
+        <div className="pointer-events-none absolute -end-24 top-10 h-56 w-56 rounded-full bg-brand/10 blur-3xl" />
+
+        <div className="relative mx-auto max-w-5xl px-4 pb-6 pt-5 md:px-6 md:pb-9 md:pt-8">
           <div className="flex items-center justify-between">
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/70 px-3 py-1 text-[11px] font-semibold text-brand-deep ring-1 ring-brand/15">
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-white/75 px-3 py-1 text-[11px] font-semibold text-brand-deep ring-1 ring-brand/15">
               <IconSpark className="h-3.5 w-3.5" />
               عروض محلية · الشرقية
             </span>
@@ -90,9 +126,12 @@ export default async function HomePage() {
             </div>
           </div>
 
-          <h1 className="pt-5 text-[30px] font-bold leading-[1.25] md:text-[40px]">عروض الشرقية</h1>
-          <p className="max-w-md pt-2 text-sm leading-7 text-muted">
-            كل عروض المتاجر والمطاعم في محافظتك، محدّثة أسبوعيًا، وكل عرض جنبه مصدره.
+          <h1 className="pt-5 text-[34px] font-extrabold leading-[1.15] tracking-tight md:text-[46px]">
+            كل عروض الشرقية
+            <span className="block text-brand-deep">في مكان واحد</span>
+          </h1>
+          <p className="max-w-md pt-2 text-[13px] leading-7 text-muted">
+            المتاجر والمطاعم والكافيهات اللي حواليها، وكل عرض جنبه سعره ومصدره.
           </p>
 
           <form action="/brands" className="pt-4">
@@ -105,93 +144,99 @@ export default async function HomePage() {
                 placeholder="دوّر على متجر أو براند…"
                 className="h-10 w-full bg-transparent text-sm outline-none placeholder:text-muted/70"
               />
-              <button
-                type="submit"
-                className="tap h-10 shrink-0 rounded-xl bg-brand px-4 text-sm font-semibold text-white"
-              >
+              <button type="submit" className="tap h-10 shrink-0 rounded-xl bg-brand px-4 text-sm font-semibold text-white">
                 بحث
               </button>
             </div>
           </form>
 
-          <div className="flex flex-wrap items-center gap-x-4 gap-y-1 pt-3 text-[11px] text-muted">
-            <span className="inline-flex items-center gap-1">
+          <div className="flex items-center gap-2 pt-3 text-[11px] text-muted">
+            <span className="inline-flex items-center gap-1 rounded-full bg-white/70 px-2.5 py-1 ring-1 ring-line">
               <IconStore className="h-3.5 w-3.5" />
-              <span className="num">{businesses.length}</span> متجر
+              {countLabel(businesses.length, STORES)}
             </span>
-            <span>
-              <span className="num">{brands.length}</span> براند
+            <span className="rounded-full bg-white/70 px-2.5 py-1 ring-1 ring-line">
+              {countLabel(brands.length, BRANDS)}
             </span>
-            <span>
-              <span className="num">{cities.size}</span> مدن
+            <span className="rounded-full bg-white/70 px-2.5 py-1 ring-1 ring-line">
+              {countLabel(cities.size, CITIES)}
             </span>
           </div>
         </div>
-      </div>
+      </section>
 
-      <div className="mx-auto max-w-5xl space-y-7 px-4 py-6 pb-16 md:px-6">
-        <nav className="hide-scrollbar -mx-4 flex gap-2 overflow-x-auto px-4 pb-1 md:mx-0 md:flex-wrap md:px-0">
-          {categories.map((category, index) => (
-            <Link
-              key={category.id}
-              href={`/search?category=${category.slug}`}
-              className="tap enter shrink-0 rounded-full border border-line bg-white px-3.5 py-2 text-[13px] shadow-card hover:border-brand/40 hover:text-brand-deep"
-              style={{ animationDelay: `${index * 30}ms` }}
-            >
-              {category.name_ar}
-            </Link>
-          ))}
-        </nav>
-
+      <div className="mx-auto max-w-5xl space-y-7 px-4 py-5 pb-16 md:px-6">
         {error ? (
-          <p className="rounded-2xl border border-line bg-white p-4 text-sm text-muted">
-            تعذّر تحميل العروض: {error}
-          </p>
+          <p className="rounded-2xl border border-line bg-white p-4 text-sm text-muted">تعذّر تحميل العروض: {error}</p>
         ) : null}
 
-        {latest.length === 0 && ending.length === 0 && !error ? (
-          <div className="rounded-3xl border border-line bg-white p-5 shadow-card">
-            <p className="text-sm font-semibold">العروض لسه بتتجمع</p>
-            <p className="pt-1 text-sm leading-7 text-muted">
-              المتاجر والبراندات جاهزة تحت، وأول ما ينزل عرض هيظهر هنا وفي صفحته.
-            </p>
-          </div>
-        ) : null}
+        {/* Offers first: the biggest thing on the page is the saving. */}
+        <section className="space-y-3">
+          <SectionHead title="عروض اليوم" hint="أقوى اللي نزل" href={hasOffers ? '/search' : undefined} />
+          {latest.length > 0 ? <OfferRow offers={latest} feature /> : error ? null : <EmptyOffers />}
+        </section>
 
         {featuredBrands.length > 0 ? (
           <section className="space-y-3">
-            <div className="flex items-end justify-between gap-2">
-              <div>
-                <h2 className="text-lg font-semibold">براندات في الشرقية</h2>
-                <p className="text-xs text-muted">فروعها وعناوينها وتليفوناتها</p>
-              </div>
-              <Link
-                href="/brands?view=brands"
-                className="tap inline-flex items-center gap-1 text-sm font-semibold text-brand"
-              >
-                كل المتاجر
-                <IconArrow className="h-4 w-4" />
-              </Link>
-            </div>
-            <div className="grid grid-cols-2 gap-3 md:grid-cols-4">
+            <SectionHead title="متاجر مختارة" hint="فروعها وعروضها" href="/brands?view=brands" linkLabel="كل المتاجر" />
+            <div className="chip-scroll hide-scrollbar -mx-4 flex gap-2.5 overflow-x-auto px-4 pb-1">
               {featuredBrands.map((brand, index) => (
                 <Link
                   key={brand.id}
                   href={`/business/${brand.id}`}
-                  className="tap enter flex flex-col items-center gap-2 rounded-3xl border border-line bg-white p-4 text-center shadow-card hover:border-brand/30 hover:shadow-lift"
-                  style={{ animationDelay: `${index * 45}ms` }}
+                  className="tap enter flex w-[104px] shrink-0 flex-col items-center gap-1.5 rounded-2xl border border-line bg-white px-2 py-3 text-center shadow-card hover:border-brand/30"
+                  style={{ animationDelay: `${index * 30}ms` }}
                 >
-                  <BrandMark id={brand.id} name={brand.name_ar} nameEn={brand.name_en} isBrand={brand.is_brand} size="lg" />
-                  <span className="line-clamp-2 pt-1 text-[13px] font-semibold leading-5">{brand.name_ar}</span>
-                  <span className="text-[11px] text-muted">{brand.categories[0]?.name_ar ?? 'بدون فئة'}</span>
+                  <BrandMark
+                    id={brand.id}
+                    name={brand.name_ar}
+                    nameEn={brand.name_en}
+                    isBrand={brand.is_brand}
+                    categorySlug={brand.categories[0]?.slug}
+                    size="md"
+                  />
+                  <span className="line-clamp-2 text-[11px] font-semibold leading-4">{brand.name_ar}</span>
                 </Link>
               ))}
             </div>
           </section>
         ) : null}
 
-        <OfferSection title="أحدث العروض" offers={latest} />
-        <OfferSection title="قربت تخلص" offers={ending} />
+        <CitySections shelves={shelves} />
+
+        {endingOnly.length > 0 ? (
+          <section className="space-y-3">
+            <SectionHead title="قربت تخلص" hint="الحقها قبل ما تنتهي" href="/search" />
+            <OfferRow offers={endingOnly.slice(0, 4)} />
+          </section>
+        ) : null}
+
+        {/* Categories: a whole section of the directory in one screen. */}
+        <section className="space-y-2.5">
+          <SectionHead title="اختار اللي محتاجه" href="/brands" linkLabel="كل المتاجر" />
+          <div className="grid grid-cols-4 gap-2.5">
+            {categories.slice(0, 8).map((category, index) => {
+              const mark = categoryMark(category.slug);
+              const Icon = mark.Icon;
+              return (
+                <Link
+                  key={category.id}
+                  href={`/search?category=${category.slug}`}
+                  className="tap enter flex flex-col items-center gap-1.5 rounded-2xl border border-line bg-white px-1 py-2.5 text-center shadow-card hover:border-brand/30"
+                  style={{ animationDelay: `${index * 30}ms` }}
+                >
+                  <span
+                    className="flex h-11 w-11 items-center justify-center rounded-2xl"
+                    style={{ background: `linear-gradient(145deg, ${mark.from}, ${mark.to})`, color: mark.ink }}
+                  >
+                    <Icon className="h-5 w-5" />
+                  </span>
+                  <span className="line-clamp-2 text-[10.5px] font-semibold leading-4">{category.name_ar}</span>
+                </Link>
+              );
+            })}
+          </div>
+        </section>
 
         <footer className="rounded-3xl border border-line bg-sand/60 p-4 text-[11px] leading-6 text-muted">
           عروض الشرقية · كل عرض منشور جنبه مصدره، وكل متجر له صفحة بفروعه.

@@ -2,10 +2,12 @@ import Link from 'next/link';
 import { notFound } from 'next/navigation';
 import type { Metadata } from 'next';
 import { getApprovedBusiness } from '@/lib/directory';
-import { usingPreviewData } from '@/lib/data';
+import { getBusinessOffers, usingPreviewData } from '@/lib/data';
 import { PreviewBanner } from '@/components/preview-banner';
 import { BrandMark, tileCarriesLatin } from '@/components/brand-mark';
-import { IconArrow, IconPhone, IconPin, IconStore } from '@/components/icons';
+import { OfferTile } from '@/components/offer-card';
+import { IconArrow, IconPhone, IconPin, IconStore, IconTag } from '@/components/icons';
+import { BRANCHES, countLabel } from '@/lib/arabic';
 
 export const dynamic = 'force-dynamic';
 
@@ -27,6 +29,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
   if (!business) notFound();
 
   const firstPhone = business.branches.find((branch) => branch.phone)?.phone ?? null;
+  const offers = await getBusinessOffers(business.id);
 
   return (
     <main className="min-h-dvh pb-24">
@@ -63,7 +66,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
               <div className="flex flex-wrap items-center gap-x-3 gap-y-1 pt-2 text-[11px] text-muted">
                 <span className="inline-flex items-center gap-1">
                   <IconStore className="h-3.5 w-3.5" />
-                  <span className="num">{business.branches.length}</span> فرع
+                  {countLabel(business.branches.length, BRANCHES)}
                 </span>
                 {business.cities.length ? (
                   <span className="inline-flex items-center gap-1">
@@ -76,7 +79,7 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
           </div>
 
           {business.categories.length ? (
-            <div className="hide-scrollbar -mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:px-0">
+            <div className="chip-scroll hide-scrollbar -mx-4 mt-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:px-0">
               {business.categories.map((category) => (
                 <Link
                   key={category.id}
@@ -135,14 +138,39 @@ export default async function BusinessPage({ params }: { params: Promise<{ id: s
           )}
         </section>
 
-        <section className="rounded-3xl border border-line bg-white p-5 shadow-card">
-          <h2 className="text-sm font-semibold">عروض المتجر</h2>
-          <p className="pt-1 text-sm leading-7 text-muted">
-            لسه مفيش عروض منشورة للمتجر ده. أول ما ينزل عرض هيظهر هنا وفي صفحة العروض.
-          </p>
-          <Link href="/search" className="tap mt-3 inline-flex h-11 items-center rounded-xl bg-sand px-4 text-sm font-semibold">
-            شوف كل العروض
-          </Link>
+        <section className="space-y-3">
+          <div className="flex items-end justify-between gap-2">
+            <div>
+              <h2 className="text-base font-extrabold tracking-tight">عروض المتجر</h2>
+              <p className="pt-0.5 text-[11px] text-muted">
+                {offers.length > 0 ? 'الشغالة دلوقتي' : 'أول ما ينزل عرض هيظهر هنا'}
+              </p>
+            </div>
+            {offers.length > 0 ? (
+              <Link href="/search" className="tap inline-flex shrink-0 items-center gap-1 text-[13px] font-semibold text-brand">
+                كل العروض
+                <IconArrow className="h-3.5 w-3.5" />
+              </Link>
+            ) : null}
+          </div>
+
+          {offers.length === 0 ? (
+            <div className="rounded-3xl border border-line bg-white p-5 shadow-card">
+              <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-sand text-brand-deep">
+                <IconTag className="h-5 w-5" />
+              </span>
+              <p className="pt-2.5 text-sm font-semibold">مفيش عروض منشورة للمتجر ده دلوقتي</p>
+              <p className="pt-1 text-[12px] leading-6 text-muted">
+                الفروع والتليفونات تحت جاهزة. أول ما ينزل عرض من المتجر ده هيظهر هنا بنسبة الخصم وسعره.
+              </p>
+            </div>
+          ) : (
+            <div className="grid grid-cols-2 gap-3">
+              {offers.map((offer, index) => (
+                <OfferTile key={offer.id} offer={offer} index={index} />
+              ))}
+            </div>
+          )}
         </section>
       </div>
 

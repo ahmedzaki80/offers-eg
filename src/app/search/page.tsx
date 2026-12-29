@@ -88,7 +88,7 @@ export default async function SearchPage({
       </header>
 
       <div className="mx-auto max-w-5xl space-y-5 px-4 py-4 md:px-6">
-        <div className="hide-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
+        <div className="chip-scroll hide-scrollbar -mx-4 flex gap-1.5 overflow-x-auto px-4 md:mx-0 md:flex-wrap md:px-0">
           {sorts.map((option) => (
             <Link
               key={option.key}

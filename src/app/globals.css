@@ -95,3 +95,8 @@ body {
 .flex > li {
   min-width: 0;
 }
+
+/* A horizontal chip row scrolls inside itself; its content must never widen the page. */
+.chip-scroll {
+  contain: inline-size;
+}
