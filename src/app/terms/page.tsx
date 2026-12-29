@@ -78,8 +78,8 @@ export default function TermsPage() {
             <h2 className="text-base font-semibold">التواصل</h2>
             <p>
               أي استفسار أو طلب: صفحة{' '}
-              <Link href="/report" className="text-brand underline">بلّغ عن عرض</Link>، أو
-              [إيميل التواصل]. الموقع بيتشغل بواسطة [اسم الشركة أو الاسم التجاري].
+              <Link href="/report" className="text-brand underline">بلّغ عن عرض</Link>، وهي وسيلة
+              التواصل الرسمية. الموقع اسمه «عروض الشرقية».
             </p>
           </section>
         </div>
