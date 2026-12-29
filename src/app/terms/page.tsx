@@ -1,6 +1,10 @@
 import Link from 'next/link';
 import { SiteFooter } from '@/components/site-footer';
 
+// Served by the worker like every other page: as a prerendered static asset
+// these two answered 404 on part of the traffic.
+export const dynamic = 'force-dynamic';
+
 export const metadata = {
   title: 'شروط الاستخدام | عروض الشرقية',
 };
