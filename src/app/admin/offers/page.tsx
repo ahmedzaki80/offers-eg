@@ -7,8 +7,8 @@ export default async function AdminOffersPage() {
   await requireStaff();
   return (
     <main className="mx-auto max-w-3xl space-y-5 p-4 pb-16 md:p-6">
-      <Link href="/" className="text-sm text-muted">
-        → الرئيسية
+      <Link href="/admin" className="text-sm text-muted">
+        → لوحة التحكم
       </Link>
       <h1 className="text-2xl font-semibold">العروض المجمّعة</h1>
       <p className="text-sm leading-7 text-muted">

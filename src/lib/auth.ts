@@ -42,3 +42,33 @@ export async function isStaff(): Promise<boolean> {
 
   return profile?.role === 'admin' || profile?.role === 'editor';
 }
+
+export type Staff = { id: string; email: string | null; role: 'admin' | 'editor' };
+
+/** The signed-in person when they hold a staff role, otherwise null. */
+export async function currentStaff(): Promise<Staff | null> {
+  if (usingPreviewData) return { id: 'preview', email: null, role: 'admin' };
+
+  const supabase = await supabaseServer();
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return null;
+
+  const { data: profile } = await supabase
+    .from('profiles')
+    .select('role')
+    .eq('id', user.id)
+    .maybeSingle();
+
+  const role = profile?.role;
+  if (role !== 'admin' && role !== 'editor') return null;
+
+  return { id: user.id, email: user.email ?? null, role };
+}
+
+/** True only for the owner. Moderators get false. */
+export async function isOwner(): Promise<boolean> {
+  const staff = await currentStaff();
+  return staff?.role === 'admin';
+}

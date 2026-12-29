@@ -12,7 +12,8 @@ export default function LoginPage() {
       </Link>
       <h1 className="text-2xl font-semibold">الحساب</h1>
       <p className="text-sm leading-7 text-muted">
-        الحساب بيستخدم لحفظ العروض، وللدخول على شاشات الفريق اللي بتنشر العروض المجمّعة.
+        الدخول هنا للفريق اللي بينشر العروض ويراجع الأنشطة. التسجيل مفتوحش للناس، والحساب بيتعمل
+        من لوحة التحكم على إيد المالك.
       </p>
 
       {usingPreviewData ? (

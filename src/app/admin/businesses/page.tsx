@@ -97,8 +97,8 @@ export default async function AdminBusinessesPage({
 
   return (
     <main className="mx-auto max-w-3xl space-y-4 p-4 pb-24 md:p-6">
-      <Link href="/admin/offers" className="text-sm text-muted">
-        → العروض المجمّعة
+      <Link href="/admin" className="text-sm text-muted">
+        → لوحة التحكم
       </Link>
 
       <header className="space-y-1">

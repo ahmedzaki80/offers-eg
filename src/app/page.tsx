@@ -9,6 +9,8 @@ import { IconArrow, IconPin, IconSearch, IconSpark, IconStore, IconTag } from '@
 import { BRANDS, CITIES, OFFERS, STORES, countLabel } from '@/lib/arabic';
 
 export const dynamic = 'force-dynamic';
+// Offers change all day; never serve a cached render of the shelves.
+export const fetchCache = 'force-no-store';
 
 function SectionHead({
   title,

@@ -143,15 +143,19 @@ export async function getHome(): Promise<{
   }
 
   const supabase = await supabaseServer();
-  const base = supabase
-    .from('offers')
-    .select(CARD_SELECT)
-    .eq('status', 'published')
-    .gte('ends_at', today());
+  // One builder per query: the PostgREST builder is mutable, so sharing one
+  // between two concurrent reads lets the second order/filter leak into the
+  // first request.
+  const liveOffers = () =>
+    supabase
+      .from('offers')
+      .select(CARD_SELECT)
+      .eq('status', 'published')
+      .gte('ends_at', today());
 
   const [latest, ending, categories] = await Promise.all([
-    base.order('published_at', { ascending: false, nullsFirst: false }).limit(8),
-    base.order('ends_at', { ascending: true }).limit(6),
+    liveOffers().order('published_at', { ascending: false, nullsFirst: false }).limit(8),
+    liveOffers().order('ends_at', { ascending: true }).limit(6),
     supabase
       .from('categories')
       .select('id,slug,name_ar')
@@ -160,8 +164,21 @@ export async function getHome(): Promise<{
       .order('sort_order'),
   ]);
 
-  if (latest.error) {
-    return { categories: [], latest: [], ending: [], shelves: [], error: latest.error.message };
+  // A failed query must never look like "no offers today": the home page shows
+  // the error instead of the empty shelf.
+  if (latest.error || ending.error) {
+    const message = latest.error?.message ?? ending.error?.message ?? 'query failed';
+    console.error('[home] offer query failed', {
+      latest: latest.error?.message ?? null,
+      ending: ending.error?.message ?? null,
+    });
+    return {
+      categories: categories.data ?? [],
+      latest: [],
+      ending: [],
+      shelves: [],
+      error: message,
+    };
   }
 
   let realLatest = (latest.data ?? []).map((row) => toCard(row as Row));
