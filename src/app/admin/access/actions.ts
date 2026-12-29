@@ -2,7 +2,7 @@
 
 import { revalidatePath } from 'next/cache';
 import { supabaseServer } from '@/lib/supabase/server';
-import { supabaseAdmin } from '@/lib/supabase/admin';
+import { supabaseAdmin, adminConfigMissing } from '@/lib/supabase/admin';
 import { usingPreviewData } from '@/lib/data';
 
 export type AccessState = { error?: string; ok?: string; tempPassword?: string; email?: string };
@@ -59,8 +59,7 @@ export async function addAccess(_prev: AccessState, form: FormData): Promise<Acc
   const admin = supabaseAdmin();
   if (!admin) {
     return {
-      error:
-        'الإيميل ده ملوش حساب، وإنشاء حساب جديد محتاج مفتاح الخدمة على السيرفر. اطلب من المالك يظبط SUPABASE_SERVICE_ROLE_KEY.',
+      error: `الإيميل ده ملوش حساب، وإنشاء حساب جديد محتاج إعداد السيرفر: ناقص ${adminConfigMissing() ?? 'إعداد غير معروف'}.`,
     };
   }
 
