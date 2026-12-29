@@ -7,6 +7,7 @@ import { BrandMark } from '@/components/brand-mark';
 import { toggleFavorite } from './actions';
 import { PreviewBanner } from '@/components/preview-banner';
 import { IconArrow, IconPhone, IconPin, IconTag } from '@/components/icons';
+import { SiteFooter } from '@/components/site-footer';
 
 export const dynamic = 'force-dynamic';
 
@@ -206,6 +207,13 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
             ) : null}
           </section>
 
+          <Link
+            href={`/report?offer=${offer.id}`}
+            className="block pt-1 text-center text-[11.5px] text-muted underline"
+          >
+            العرض ده غلط أو بيخصك وعايزه يتشال؟ بلّغنا
+          </Link>
+
           <form action={toggleFavorite}>
             <input type="hidden" name="offer_id" value={offer.id} />
             <button
@@ -217,6 +225,8 @@ export default async function OfferPage({ params }: { params: Promise<{ id: stri
           </form>
         </div>
       </div>
+
+      <SiteFooter />
     </main>
   );
 }

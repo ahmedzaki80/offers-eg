@@ -2,6 +2,7 @@ import Link from 'next/link';
 import { getHome, usingPreviewData, type CityShelf, type OfferCard } from '@/lib/data';
 import { listApprovedBusinesses } from '@/lib/directory';
 import { PreviewBanner } from '@/components/preview-banner';
+import { SiteFooter } from '@/components/site-footer';
 import { isStaff } from '@/lib/auth';
 import { BrandMark, categoryMark } from '@/components/brand-mark';
 import { OfferRow } from '@/components/offer-card';
@@ -240,9 +241,7 @@ export default async function HomePage() {
           </div>
         </section>
 
-        <footer className="rounded-3xl border border-line bg-sand/60 p-4 text-[11px] leading-6 text-muted">
-          عروض الشرقية · كل عرض منشور جنبه مصدره، وكل متجر له صفحة بفروعه.
-        </footer>
+        <SiteFooter />
       </div>
     </main>
   );
