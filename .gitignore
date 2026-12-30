@@ -7,3 +7,10 @@ out/
 *.log
 tsconfig.tsbuildinfo
 .open-next/
+
+# Android signing material never goes in the repo: a committed keystore plus its
+# password lets anyone sign an APK Android treats as an update to ours.
+android/keystore/
+android/keystore.properties
+*.jks
+*.keystore
