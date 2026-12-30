@@ -1,3 +1,5 @@
+import java.util.Properties
+
 plugins {
     id("com.android.application")
 }
@@ -21,9 +23,9 @@ android {
     // the value is ../keystore/<name>.jks.
     signingConfigs {
         create("release") {
-            val signingProps = java.util.Properties().apply {
-                val file = rootProject.file("keystore.properties")
-                if (file.exists()) file.inputStream().use { load(it) }
+            val signingProps = Properties().apply {
+                val propsFile = rootProject.file("keystore.properties")
+                if (propsFile.exists()) propsFile.inputStream().use { load(it) }
             }
             fun setting(key: String, env: String): String? =
                 (signingProps.getProperty(key) ?: System.getenv(env))?.takeIf { it.isNotBlank() }
